@@ -1,0 +1,14 @@
+5. PRUEBAS CON DIFERENTES CANTIDADES DE PROCESOS
+   En todas las pruebas falla P(N), el coordinador inicial,
+   y la elección la inicia P2.
+
+N    Activos  Coord.  ELECTION   OK     COORDINATOR  Total    T. anuncio  T. convergencia T. real     Correcta 
+----------------------------------------------------------------------------------------------------------------
+3    2        P2      1          0      1            2        32 ms       42 ms           0.038 ms    SÍ       
+5    4        P4      6          3      3            12       44 ms       54 ms           0.121 ms    SÍ       
+7    6        P6      15         10     5            30       44 ms       54 ms           0.251 ms    SÍ       
+10   9        P9      36         28     8            72       44 ms       54 ms           0.538 ms    SÍ       
+20   19       P19     171        153    18           342      44 ms       54 ms           1.748 ms    SÍ       
+50   49       P49     1176       1128   48           2352     44 ms       54 ms           5.485 ms    SÍ       
+----------------------------------------------------------------------------------------------------------------
+Validación del conteo: M(N) = (N-2)(N-1) coincide en todas las pruebas.

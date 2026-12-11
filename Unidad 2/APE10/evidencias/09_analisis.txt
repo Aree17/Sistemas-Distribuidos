@@ -1,0 +1,17 @@
+6. ANÁLISIS Y CONCLUSIONES
+   - El nuevo coordinador es el proceso activo con el ID más alto:
+     en el escenario de 5 procesos, P4. P5 estaba inactivo.
+   - Mensajes del escenario: 6 ELECTION + 3 OK + 3 COORDINATOR = 12.
+   - Para N procesos, con P(N) como coordinador que falla, el total
+     de mensajes es M(N) = (N-2)(N-1), es decir, O(N^2).
+   - El tiempo simulado de convergencia se mantiene en 54 ms para
+     N >= 4 porque las elecciones de los procesos superiores se
+     inician en paralelo y el factor dominante es el timeout del
+     proceso activo de mayor ID. Para N = 3 es 42 ms porque P2
+     espera directamente el timeout y se autoproclama.
+   - El tiempo real de ejecución sí aumenta con N porque hay más
+     mensajes y eventos que procesar, pero es un tiempo de CPU de la
+     simulación, no el tiempo de red del algoritmo.
+   - La principal ventaja es que el algoritmo es simple y garantiza
+     que gane el proceso activo de mayor ID. La desventaja es el
+     crecimiento cuadrático de mensajes cuando hay muchos nodos.

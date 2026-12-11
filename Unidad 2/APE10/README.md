@@ -1,64 +1,119 @@
-# APE10 — Representación de procesos para el algoritmo Bully
+# Práctica 10 — Algoritmo de elección de coordinador (Bully)
 
-## Descripción
+Implementación en Java de una simulación del algoritmo **Bully** para elegir
+un nuevo coordinador cuando el coordinador actual falla.
 
-Programa en Java que modela un conjunto de **procesos distribuidos**, cada uno con un **identificador**
-y un **estado** (activo o inactivo), y muestra su estado en consola. Es la base sobre la que se construye
-la elección de coordinador con el **algoritmo Bully**, donde el proceso activo con el identificador más
-alto se convierte en coordinador.
+## Escenario solicitado
 
-En esta versión se crean tres procesos: P1 y P2 activos y P3 inactivo.
-
-## Estructura
-
-| Archivo | Función |
-|---|---|
-| `Proceso.java` | Clase `Proceso` con `id`, estado `activo` y el método `mostrarEstado()`. |
-| `PracticaBully.java` | Programa principal: crea los procesos y muestra el estado de cada uno. |
+- Cinco procesos: `P1`, `P2`, `P3`, `P4` y `P5`.
+- `P5` es el coordinador inicial.
+- `P5` falla y `P2` detecta la falla.
+- `P2` inicia la elección.
+- El algoritmo elige como nuevo coordinador al proceso activo con el ID más
+  alto. En este escenario, `P4`.
+- El nuevo coordinador difunde el mensaje `COORDINATOR`.
+- Se registran todos los mensajes `ELECTION`, `OK` y `COORDINATOR`, el número
+  total de mensajes y el tiempo de convergencia.
 
 ## Requisitos
 
-- **JDK 8 o superior** (se necesita `javac`, no solo el JRE). Comprobar con:
+- **JDK 17 o superior** (`java` y `javac` disponibles en el `PATH`).
+- No se utilizan dependencias externas ni bibliotecas de terceros.
 
-```powershell
+Comprobar la instalación:
+
+```bash
+java -version
 javac -version
 ```
 
-## Compilación y ejecución
+## Cómo compilar y ejecutar
 
 Desde la carpeta `Unidad 2/APE10`:
 
-```powershell
-javac PracticaBully.java Proceso.java
-java PracticaBully
+```bash
+./run.sh
 ```
 
-Salida esperada:
+El script compila todos los archivos `.java` en `out/` y ejecuta
+`PracticaBully`.
 
-```
-REPRESENTACION DE PROCESOS DISTRIBUIDOS
-Proceso P1 | Estado: ACTIVO
-Proceso P2 | Estado: ACTIVO
-Proceso P3 | Estado: INACTIVO
-```
+También se puede hacer manualmente:
 
-### Alternativa sin JDK instalado (Docker)
-
-```powershell
-docker run --rm -v "${PWD}:/src:ro" eclipse-temurin:21-jdk sh -c "mkdir /out && javac -d /out /src/*.java && java -cp /out PracticaBully"
+```bash
+mkdir -p out
+javac -encoding UTF-8 -d out *.java
+java -cp out PracticaBully
 ```
 
-## Cómo modificar los procesos
+## Archivos
 
-En `PracticaBully.java` se pueden agregar procesos o cambiar su estado:
+| Archivo | Descripción |
+|---|---|
+| `TipoMensaje.java` | Enum con los tipos `ELECTION`, `OK` y `COORDINATOR`. |
+| `Mensaje.java` | Representa una transmisión entre dos procesos. |
+| `RegistroMensajes.java` | Registro cronológico y conteo de mensajes. |
+| `Proceso.java` | Proceso con ID, estado, coordinador conocido y envío/recepción de mensajes. |
+| `SimulacionBully.java` | Motor de simulación dirigido por eventos y algoritmo Bully. |
+| `ResultadoSimulacion.java` | Resumen de una ejecución. |
+| `PracticaBully.java` | Programa principal, escenario de 5 procesos y pruebas con distintos tamaños. |
+| `resultados.txt` | Transcripción completa de la ejecución. |
+| `informe.md` | Informe de la práctica, análisis y respuestas a las preguntas de control. |
+| `run.sh` | Compilación y ejecución en Linux/macOS. |
 
-```java
-Proceso[] procesos = {
-    new Proceso(1, true),
-    new Proceso(2, true),
-    new Proceso(3, false),
-    new Proceso(4, true)   // nuevo proceso activo
-};
+## Modelo de tiempo
+
+La simulación usa un reloj lógico y determinista:
+
+- Latencia de red por mensaje: **10 ms**.
+- Procesamiento local: **2 ms**.
+- Timeout de elección: **32 ms** (`3 × 10 + 2`).
+
+El **tiempo de convergencia** se mide desde el inicio de la elección hasta que
+el último proceso activo recibe `COORDINATOR`. En el escenario de 5 procesos es
+de **54 ms** simulados. El tiempo real de CPU que tarda la simulación también se
+muestra, pero es solo referencial.
+
+## Resultado esperado
+
+```text
+Nuevo coordinador: P4
+Mensajes ELECTION: 6
+Mensajes OK: 3
+Mensajes COORDINATOR: 3
+Mensajes totales: 12
+Tiempo hasta el anuncio COORDINATOR: 44 ms (simulado)
+Tiempo de convergencia: 54 ms (simulado)
 ```
 
-Los archivos `.class` generados al compilar no necesitan versionarse.
+Para `N` procesos, con `P(N)` como coordinador que falla y `P2` como iniciador,
+el total de mensajes es:
+
+```text
+M(N) = (N - 2) × (N - 1)
+```
+
+Por tanto, el costo de comunicación crece de forma cuadrática, `O(N²)`, mientras
+que el tiempo simulado de convergencia se mantiene en 54 ms para `N >= 4`
+porque las elecciones de los procesos superiores se ejecutan en paralelo.
+
+## Resultados de las pruebas
+
+| N | Activos | Coordinador | ELECTION | OK | COORDINATOR | Total | Convergencia |
+|---:|---:|---|---:|---:|---:|---:|---:|
+| 3 | 2 | P2 | 1 | 0 | 1 | 2 | 42 ms |
+| 5 | 4 | P4 | 6 | 3 | 3 | 12 | 54 ms |
+| 7 | 6 | P6 | 15 | 10 | 5 | 30 | 54 ms |
+| 10 | 9 | P9 | 36 | 28 | 8 | 72 | 54 ms |
+| 20 | 19 | P19 | 171 | 153 | 18 | 342 | 54 ms |
+| 50 | 49 | P49 | 1176 | 1128 | 48 | 2352 | 54 ms |
+
+Todos los conteos coinciden con `M(N) = (N-2)(N-1)` y el coordinador elegido
+es siempre el proceso activo con el ID más alto.
+
+## Documentación
+
+El informe completo, con el paso a paso de la falla, el registro de mensajes,
+el análisis, las evidencias y las respuestas a las preguntas de control, está en
+[`informe.md`](informe.md). La salida completa del programa está en
+[`resultados.txt`](resultados.txt).
