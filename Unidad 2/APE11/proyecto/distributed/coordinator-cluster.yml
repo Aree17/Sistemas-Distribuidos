@@ -1,0 +1,60 @@
+services:
+  coordinator-1:
+    image: votacion-coordinator-node:latest
+    build:
+      context: ../services/coordinator-node
+    container_name: coordinator-1
+    environment:
+      NODE_ID: 1
+      NODE_NAME: coordinator-1
+      NODE_PORT: 8080
+      CLUSTER_NODES: "1:coordinator-1:coordinator-1:8080,2:coordinator-2:coordinator-2:8080,3:coordinator-3:coordinator-3:8080,4:coordinator-4:coordinator-4:8080"
+    ports:
+      - "8091:8080"
+    networks:
+      - votacion-network
+
+  coordinator-2:
+    image: votacion-coordinator-node:latest
+    build:
+      context: ../services/coordinator-node
+    container_name: coordinator-2
+    environment:
+      NODE_ID: 2
+      NODE_NAME: coordinator-2
+      NODE_PORT: 8080
+      CLUSTER_NODES: "1:coordinator-1:coordinator-1:8080,2:coordinator-2:coordinator-2:8080,3:coordinator-3:coordinator-3:8080,4:coordinator-4:coordinator-4:8080"
+    ports:
+      - "8092:8080"
+    networks:
+      - votacion-network
+
+  coordinator-3:
+    image: votacion-coordinator-node:latest
+    build:
+      context: ../services/coordinator-node
+    container_name: coordinator-3
+    environment:
+      NODE_ID: 3
+      NODE_NAME: coordinator-3
+      NODE_PORT: 8080
+      CLUSTER_NODES: "1:coordinator-1:coordinator-1:8080,2:coordinator-2:coordinator-2:8080,3:coordinator-3:coordinator-3:8080,4:coordinator-4:coordinator-4:8080"
+    ports:
+      - "8093:8080"
+    networks:
+      - votacion-network
+
+  coordinator-4:
+    image: votacion-coordinator-node:latest
+    build:
+      context: ../services/coordinator-node
+    container_name: coordinator-4
+    environment:
+      NODE_ID: 4
+      NODE_NAME: coordinator-4
+      NODE_PORT: 8080
+      CLUSTER_NODES: "1:coordinator-1:coordinator-1:8080,2:coordinator-2:coordinator-2:8080,3:coordinator-3:coordinator-3:8080,4:coordinator-4:coordinator-4:8080"
+    ports:
+      - "8094:8080"
+    networks:
+      - votacion-network

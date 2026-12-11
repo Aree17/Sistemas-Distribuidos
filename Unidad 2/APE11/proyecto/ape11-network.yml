@@ -1,0 +1,68 @@
+services:
+  coordinator-1:
+    image: ape11-bft/coordinator-node:latest
+    container_name: ape11-bft-coordinator-1
+    environment:
+      CLUSTER_NODES: "1:coordinator-1:coordinator-1:8080,2:coordinator-2:coordinator-2:8080,3:coordinator-3:coordinator-3:8080,4:coordinator-4:coordinator-4:8080,5:coordinator-5:coordinator-5:8080,6:coordinator-6:coordinator-6:8080,7:coordinator-7:coordinator-7:8080"
+  coordinator-2:
+    image: ape11-bft/coordinator-node:latest
+    container_name: ape11-bft-coordinator-2
+    environment:
+      CLUSTER_NODES: "1:coordinator-1:coordinator-1:8080,2:coordinator-2:coordinator-2:8080,3:coordinator-3:coordinator-3:8080,4:coordinator-4:coordinator-4:8080,5:coordinator-5:coordinator-5:8080,6:coordinator-6:coordinator-6:8080,7:coordinator-7:coordinator-7:8080"
+  coordinator-3:
+    image: ape11-bft/coordinator-node:latest
+    container_name: ape11-bft-coordinator-3
+    environment:
+      CLUSTER_NODES: "1:coordinator-1:coordinator-1:8080,2:coordinator-2:coordinator-2:8080,3:coordinator-3:coordinator-3:8080,4:coordinator-4:coordinator-4:8080,5:coordinator-5:coordinator-5:8080,6:coordinator-6:coordinator-6:8080,7:coordinator-7:coordinator-7:8080"
+  coordinator-4:
+    image: ape11-bft/coordinator-node:latest
+    container_name: ape11-bft-coordinator-4
+    environment:
+      CLUSTER_NODES: "1:coordinator-1:coordinator-1:8080,2:coordinator-2:coordinator-2:8080,3:coordinator-3:coordinator-3:8080,4:coordinator-4:coordinator-4:8080,5:coordinator-5:coordinator-5:8080,6:coordinator-6:coordinator-6:8080,7:coordinator-7:coordinator-7:8080"
+
+  coordinator-5:
+    image: ape11-bft/coordinator-node:latest
+    build:
+      context: ../services/coordinator-node
+    container_name: ape11-bft-coordinator-5
+    profiles: [seven]
+    environment:
+      NODE_ID: 5
+      NODE_NAME: coordinator-5
+      NODE_PORT: 8080
+      CLUSTER_NODES: "1:coordinator-1:coordinator-1:8080,2:coordinator-2:coordinator-2:8080,3:coordinator-3:coordinator-3:8080,4:coordinator-4:coordinator-4:8080,5:coordinator-5:coordinator-5:8080,6:coordinator-6:coordinator-6:8080,7:coordinator-7:coordinator-7:8080"
+    ports: ["8095:8080"]
+    networks: [votacion-network]
+
+  coordinator-6:
+    image: ape11-bft/coordinator-node:latest
+    build:
+      context: ../services/coordinator-node
+    container_name: ape11-bft-coordinator-6
+    profiles: [seven]
+    environment:
+      NODE_ID: 6
+      NODE_NAME: coordinator-6
+      NODE_PORT: 8080
+      CLUSTER_NODES: "1:coordinator-1:coordinator-1:8080,2:coordinator-2:coordinator-2:8080,3:coordinator-3:coordinator-3:8080,4:coordinator-4:coordinator-4:8080,5:coordinator-5:coordinator-5:8080,6:coordinator-6:coordinator-6:8080,7:coordinator-7:coordinator-7:8080"
+    ports: ["8096:8080"]
+    networks: [votacion-network]
+
+  coordinator-7:
+    image: ape11-bft/coordinator-node:latest
+    build:
+      context: ../services/coordinator-node
+    container_name: ape11-bft-coordinator-7
+    profiles: [seven]
+    environment:
+      NODE_ID: 7
+      NODE_NAME: coordinator-7
+      NODE_PORT: 8080
+      CLUSTER_NODES: "1:coordinator-1:coordinator-1:8080,2:coordinator-2:coordinator-2:8080,3:coordinator-3:coordinator-3:8080,4:coordinator-4:coordinator-4:8080,5:coordinator-5:coordinator-5:8080,6:coordinator-6:coordinator-6:8080,7:coordinator-7:coordinator-7:8080"
+    ports: ["8097:8080"]
+    networks: [votacion-network]
+
+networks:
+  votacion-network:
+    name: ape11-bft-network
+    driver: bridge

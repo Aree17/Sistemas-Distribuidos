@@ -1,0 +1,17 @@
+server:
+  port: ${NODE_PORT:8080}
+
+spring:
+  application:
+    name: ${NODE_NAME:coordinator-node}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+coordinator:
+  node-id: ${NODE_ID:1}
+  node-name: ${NODE_NAME:coordinator-node}
+  cluster-nodes: ${CLUSTER_NODES:}
