@@ -77,8 +77,6 @@ El identificador cambia en cada envío.
 
 ## Evidencias
 
-Las capturas se tomaron en una terminal de Windows; el código es el mismo que se ejecuta en Linux.
-
 | Captura | Qué muestra |
 |---|---|
 | [Servidor](evidencias/01_servidor.png) | Tres mensajes procesados |
