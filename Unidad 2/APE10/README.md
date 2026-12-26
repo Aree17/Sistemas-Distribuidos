@@ -1,7 +1,15 @@
-# Práctica 10 — Algoritmo de elección de coordinador (Bully)
+[← Volver al portafolio](../../README.md)
 
-Implementación en Java de una simulación del algoritmo **Bully** para elegir
-un nuevo coordinador cuando el coordinador actual falla.
+# APE 10 — Algoritmo de elección de coordinador (Bully)
+
+## En qué se basa la práctica
+
+La práctica simula en Java el algoritmo **Bully**, que elige un nuevo
+coordinador cuando el actual falla. También mide cuántos mensajes cuesta la
+elección y cuánto tarda.
+
+- **Informe:** [`informe.md`](informe.md)
+- **Salida completa:** [`resultados.txt`](resultados.txt)
 
 ## Escenario solicitado
 
@@ -17,34 +25,71 @@ un nuevo coordinador cuando el coordinador actual falla.
 
 ## Requisitos
 
-- **JDK 17 o superior** (`java` y `javac` disponibles en el `PATH`).
-- No se utilizan dependencias externas ni bibliotecas de terceros.
+- JDK 17 o superior, que incluye `java` y `javac`. Un JRE no basta, porque no trae el compilador.
+- Git, para clonar el repositorio.
+- No usa dependencias externas, red ni puertos.
 
-Comprobar la instalación:
+## Instalación
+
+### Linux
+
+En Debian o Ubuntu:
 
 ```bash
-java -version
+sudo apt update
+sudo apt install -y git openjdk-17-jdk
 javac -version
+git clone https://github.com/Aree17/Sistemas-Distribuidos.git
+cd "Sistemas-Distribuidos/Unidad 2/APE10"
 ```
 
-## Cómo compilar y ejecutar
+Si tu distribución no ofrece `openjdk-17-jdk`, instala `openjdk-21-jdk`.
 
-Desde la carpeta `Unidad 2/APE10`:
+### Windows
+
+En PowerShell:
+
+```powershell
+winget install --id EclipseAdoptium.Temurin.21.JDK -e
+winget install --id Git.Git -e
+```
+
+Cierra PowerShell, abre una ventana nueva y ejecuta:
+
+```powershell
+javac -version
+git clone https://github.com/Aree17/Sistemas-Distribuidos.git
+cd "Sistemas-Distribuidos\Unidad 2\APE10"
+```
+
+## Ejecución
+
+Desde la carpeta `Unidad 2/APE10`.
+
+### Linux
 
 ```bash
+chmod +x run.sh
 ./run.sh
 ```
 
-El script compila todos los archivos `.java` en `out/` y ejecuta
-`PracticaBully`.
-
-También se puede hacer manualmente:
+El script borra la carpeta `out/`, compila en ella todos los archivos `.java` y ejecuta `PracticaBully`. Para hacerlo a mano:
 
 ```bash
 mkdir -p out
 javac -encoding UTF-8 -d out *.java
 java -cp out PracticaBully
 ```
+
+### Windows
+
+```powershell
+New-Item -ItemType Directory -Force out
+javac -encoding UTF-8 -d out *.java
+java -cp out PracticaBully
+```
+
+El programa termina solo y muestra toda la salida en la terminal.
 
 ## Archivos
 
@@ -111,9 +156,17 @@ porque las elecciones de los procesos superiores se ejecutan en paralelo.
 Todos los conteos coinciden con `M(N) = (N-2)(N-1)` y el coordinador elegido
 es siempre el proceso activo con el ID más alto.
 
+## Problemas frecuentes
+
+| Síntoma | Solución |
+|---|---|
+| No se reconoce `javac` | Instala un JDK, no solo un JRE, y abre una terminal nueva. |
+| `UnsupportedClassVersionError` | `java` es más antiguo que `javac`. Compara `java -version` con `javac -version` y usa la misma versión. |
+| Linux: `Permission denied` al usar `./run.sh` | Ejecuta `chmod +x run.sh`. |
+| Linux: `/usr/bin/env: 'bash\r'` | El archivo tiene saltos de línea de Windows. Ejecuta `sed -i 's/\r$//' run.sh`. |
+| Windows: las tildes se ven mal | Ejecuta `chcp 65001` antes del programa. |
+
 ## Documentación
 
-El informe completo, con el paso a paso de la falla, el registro de mensajes,
-el análisis, las evidencias y las respuestas a las preguntas de control, está en
-[`informe.md`](informe.md). La salida completa del programa está en
-[`resultados.txt`](resultados.txt).
+[`informe.md`](informe.md) explica la falla paso a paso, el registro de
+mensajes, el análisis y las respuestas a las preguntas de control.

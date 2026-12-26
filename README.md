@@ -253,50 +253,12 @@ Esta actividad es una guía de análisis colaborativo sobre arquitecturas de sis
 ## APE 10 — Algoritmo Bully
 
 - **Ruta:** [`Unidad 2/APE10`](<Unidad 2/APE10/>)
-- **Documentación:** [`README.md`](<Unidad 2/APE10/README.md>)
+- **Instalación y ejecución:** [`README.md`](<Unidad 2/APE10/README.md>)
 - **Informe:** [`informe.md`](<Unidad 2/APE10/informe.md>)
 - **Resultados:** [`resultados.txt`](<Unidad 2/APE10/resultados.txt>)
 - **Tecnologías:** Java 17 o superior, sin dependencias externas.
-- **Puertos:** no usa red ni puertos.
 
-**Qué hace:** simula el algoritmo Bully con cinco procesos (`P1` a `P5`). `P5` es el coordinador inicial, falla, `P2` detecta la falla e inicia la elección. El nuevo coordinador es el proceso activo con el ID más alto (`P4`). El programa registra los mensajes `ELECTION`, `OK` y `COORDINATOR`, cuenta los mensajes y mide el tiempo de convergencia.
-
-### Ejecutar en Linux/macOS
-
-```bash
-cd "Unidad 2/APE10"
-chmod +x run.sh
-./run.sh
-```
-
-### Ejecutar en Windows
-
-```powershell
-cd "Unidad 2\APE10"
-New-Item -ItemType Directory -Force out
-javac -encoding UTF-8 -d out *.java
-java -cp out PracticaBully
-```
-
-### Ejecutar manualmente en cualquier sistema
-
-```bash
-cd "Unidad 2/APE10"
-mkdir -p out
-javac -encoding UTF-8 -d out *.java
-java -cp out PracticaBully
-```
-
-El resultado esperado para el escenario de 5 procesos es:
-
-```text
-Nuevo coordinador: P4
-Mensajes ELECTION: 6
-Mensajes OK: 3
-Mensajes COORDINATOR: 3
-Mensajes totales: 12
-Tiempo de convergencia: 54 ms (simulado)
-```
+**Qué hace:** simula cinco procesos en los que falla el coordinador `P5`. `P2` detecta la falla e inicia la elección, que gana `P4` por ser el proceso activo con el ID más alto. El programa cuenta los mensajes, mide el tiempo de convergencia y repite la prueba con hasta 50 procesos.
 
 ---
 
