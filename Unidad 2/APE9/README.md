@@ -1,4 +1,13 @@
-# APE9 — Exclusión mutua distribuida
+[← Volver al portafolio](../../README.md)
+
+# APE 9 — Exclusión mutua distribuida
+
+## En qué se basa la práctica
+
+La práctica consiste en ejecutar, analizar y modificar tres algoritmos clásicos de exclusión mutua distribuida. Compara cuántos mensajes usa cada uno, sus puntos únicos de falla y el riesgo de inanición.
+
+- **Informe:** [`APE9_SistemasDistribuidos.docx`](APE9_SistemasDistribuidos.docx)
+- **Código:** [`algoritmos_exclusion.py`](algoritmos_exclusion.py)
 
 ## Descripción
 
@@ -21,8 +30,19 @@ particiones ni pérdida del token.
 
 ## Requisitos
 
-- Python **3.8 o superior**. Solo usa la biblioteca estándar: no hay que instalar nada.
-- Funciona en Windows, Linux y WSL.
+- Python 3.8 o superior. Solo usa la biblioteca estándar, así que no hay que instalar paquetes con `pip`.
+
+## Instalación en Linux
+
+En Debian o Ubuntu:
+
+```bash
+sudo apt update
+sudo apt install -y git python3
+python3 --version
+git clone https://github.com/Aree17/Sistemas-Distribuidos.git
+cd "Sistemas-Distribuidos/Unidad 2/APE9"
+```
 
 ## Ejecución
 
@@ -30,8 +50,8 @@ Desde la carpeta `Unidad 2/APE9`:
 
 ### Menú interactivo
 
-```powershell
-python algoritmos_exclusion.py
+```bash
+python3 algoritmos_exclusion.py
 ```
 
 Elegir una opción: `1` Centralizado, `2` Ricart y Agrawala, `3` Anillo de token,
@@ -39,12 +59,12 @@ Elegir una opción: `1` Centralizado, `2` Ricart y Agrawala, `3` Anillo de token
 
 ### Por línea de comandos
 
-```powershell
-python algoritmos_exclusion.py --algoritmo centralizado
-python algoritmos_exclusion.py --algoritmo ricart --nodos 4 --repeticiones 3
-python algoritmos_exclusion.py --algoritmo anillo
-python algoritmos_exclusion.py --algoritmo experimento
-python algoritmos_exclusion.py --algoritmo todos --rapido
+```bash
+python3 algoritmos_exclusion.py --algoritmo centralizado
+python3 algoritmos_exclusion.py --algoritmo ricart --nodos 4 --repeticiones 3
+python3 algoritmos_exclusion.py --algoritmo anillo
+python3 algoritmos_exclusion.py --algoritmo experimento
+python3 algoritmos_exclusion.py --algoritmo todos --rapido
 ```
 
 | Parámetro | Por defecto | Descripción |
@@ -59,22 +79,34 @@ python algoritmos_exclusion.py --algoritmo todos --rapido
 Los tiempos de espera y de permanencia en la SC se pueden ajustar en las constantes al inicio del
 archivo (`NUM_NODOS`, `ACCESOS_POR_NODO`, `ESPERA_NORMAL`, `DURACION_SC`, `ESPERA_ANILLO`, `VUELTAS_EXPERIMENTO`).
 
+Para detener una ejecución, presiona `Ctrl+C`.
+
 ## Salida esperada
 
-Cada evento se imprime con su tiempo relativo, por ejemplo:
+Cada evento se imprime con su tiempo relativo. Los tiempos y el orden pueden variar. Fragmento de una ejecución:
 
-```
+```text
 === CENTRALIZADO | 3 nodos | 2 repeticiones ===
-[2.114 s] [Centralizado] Nodo 0 envía REQUEST
-[2.248 s] [Centralizado] Nodo 0 ENTRANDO a la SC
-[2.266 s] [Centralizado] Nodo 0 SALIENDO de la SC
+[3.267 s] [Centralizado] Nodo 2 envía REQUEST
+[3.270 s] [Centralizado] Servidor recibe REQUEST de 2
+[3.270 s] [Centralizado] Servidor envía GRANT a 2
+[3.271 s] [Centralizado] Nodo 2 ENTRANDO a la SC
 ...
 RESULTADO: ejecución completa; sin superposición de secciones críticas.
 Nodo 0: 2 accesos
 Nodo 1: 2 accesos
 Nodo 2: 2 accesos
 Mensajes del algoritmo: 18
+Máximo de nodos simultáneamente en SC: 1
 ```
 
-> En la consola de Windows algunas tildes pueden verse mal; para evitarlo ejecutar antes
-> `chcp 65001` o usar Windows Terminal.
+Resultados con los valores predeterminados:
+
+| Algoritmo | Accesos por nodo (0, 1, 2) | Mensajes | Cálculo |
+|---|---|---|---|
+| Centralizado | 2, 2, 2 | 18 | 3 mensajes × 6 accesos |
+| Ricart y Agrawala | 2, 2, 2 | 24 | 2(N − 1) = 4 mensajes × 6 accesos |
+| Anillo de token | 2, 1, 2 | 6 | 3 nodos × 2 vueltas |
+| Experimento de inanición | 6, 6, 6 | 18 | 3 nodos × 6 vueltas |
+
+En el anillo, un nodo puede recibir el token y decidir no entrar, por eso el nodo 1 accede una sola vez. En el experimento, el nodo 0 no espera fuera de la SC y aun así todos acceden en cada vuelta, porque siempre entrega el token al siguiente.

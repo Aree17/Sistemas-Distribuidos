@@ -242,48 +242,11 @@ Esta actividad es una guía de análisis colaborativo sobre arquitecturas de sis
 ## APE 9 — Exclusión mutua distribuida
 
 - **Ruta:** [`Unidad 2/APE9`](<Unidad 2/APE9/>)
-- **Documentación:** [`README.md`](<Unidad 2/APE9/README.md>)
-- **Archivo principal:** [`algoritmos_exclusion.py`](<Unidad 2/APE9/algoritmos_exclusion.py>)
-- **Tecnologías:** Python 3.8 o superior, solo bibliotecas estándar.
-- **Dependencias externas:** ninguna.
+- **Instalación y ejecución:** [`README.md`](<Unidad 2/APE9/README.md>)
+- **Informe:** [`APE9_SistemasDistribuidos.docx`](<Unidad 2/APE9/APE9_SistemasDistribuidos.docx>)
+- **Tecnologías:** Python 3.8 o superior, solo biblioteca estándar.
 
-**Qué hace:** implementa y compara tres algoritmos de exclusión mutua distribuida:
-
-1. Servidor centralizado.
-2. Ricart y Agrawala.
-3. Anillo de token.
-4. Experimento de inanición.
-
-### Ejecutar con menú interactivo
-
-```bash
-cd "Unidad 2/APE9"
-python3 algoritmos_exclusion.py
-```
-
-Se muestra un menú con las opciones 1 a 5. Elige una y presiona `Enter`.
-
-### Ejecutar directamente un algoritmo
-
-```bash
-python3 algoritmos_exclusion.py --algoritmo centralizado
-python3 algoritmos_exclusion.py --algoritmo ricart
-python3 algoritmos_exclusion.py --algoritmo anillo
-python3 algoritmos_exclusion.py --algoritmo experimento
-python3 algoritmos_exclusion.py --algoritmo todos --rapido
-```
-
-Opciones útiles:
-
-```text
---nodos N          número de nodos
---repeticiones N   accesos por nodo
---semilla N        semilla aleatoria
---limite N         tiempo máximo en segundos
---rapido           reduce las esperas para probar rápido
-```
-
-En Windows usa `python` en lugar de `python3` si es necesario.
+**Qué hace:** simula nodos que compiten por una sección crítica y compara tres algoritmos: servidor centralizado, Ricart y Agrawala, y anillo de token. También incluye un experimento de inanición.
 
 ---
 
