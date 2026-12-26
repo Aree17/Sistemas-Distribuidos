@@ -254,8 +254,7 @@ Esta actividad es una guía de análisis colaborativo sobre arquitecturas de sis
 
 - **Ruta:** [`Unidad 2/APE10`](<Unidad 2/APE10/>)
 - **Instalación y ejecución:** [`README.md`](<Unidad 2/APE10/README.md>)
-- **Informe:** [`informe.md`](<Unidad 2/APE10/informe.md>)
-- **Resultados:** [`resultados.txt`](<Unidad 2/APE10/resultados.txt>)
+- **Informe:** [`U2_APE10_Ajila_Arelys.pdf`](<Unidad 2/APE10/U2_APE10_Ajila_Arelys.pdf>)
 - **Tecnologías:** Java 17 o superior, sin dependencias externas.
 
 **Qué hace:** simula cinco procesos en los que falla el coordinador `P5`. `P2` detecta la falla e inicia la elección, que gana `P4` por ser el proceso activo con el ID más alto. El programa cuenta los mensajes, mide el tiempo de convergencia y repite la prueba con hasta 50 procesos.

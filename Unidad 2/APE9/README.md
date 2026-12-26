@@ -6,7 +6,7 @@
 
 La práctica consiste en ejecutar, analizar y modificar tres algoritmos clásicos de exclusión mutua distribuida. Compara cuántos mensajes usa cada uno, sus puntos únicos de falla y el riesgo de inanición.
 
-- **Informe:** [`APE9_SistemasDistribuidos.pdf`](APE9_SistemasDistribuidos.pdf) ([versión editable en Word](APE9_SistemasDistribuidos.docx))
+- **Informe:** [`APE9_SistemasDistribuidos.pdf`](APE9_SistemasDistribuidos.pdf)
 - **Código:** [`algoritmos_exclusion.py`](algoritmos_exclusion.py)
 
 ## Descripción

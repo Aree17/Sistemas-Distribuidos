@@ -8,8 +8,7 @@ La práctica simula en Java el algoritmo **Bully**, que elige un nuevo
 coordinador cuando el actual falla. También mide cuántos mensajes cuesta la
 elección y cuánto tarda.
 
-- **Informe:** [`informe.md`](informe.md)
-- **Salida completa:** [`resultados.txt`](resultados.txt)
+- **Informe:** [`U2_APE10_Ajila_Arelys.pdf`](U2_APE10_Ajila_Arelys.pdf)
 
 ## Escenario solicitado
 
@@ -102,8 +101,7 @@ El programa termina solo y muestra toda la salida en la terminal.
 | `SimulacionBully.java` | Motor de simulación dirigido por eventos y algoritmo Bully. |
 | `ResultadoSimulacion.java` | Resumen de una ejecución. |
 | `PracticaBully.java` | Programa principal, escenario de 5 procesos y pruebas con distintos tamaños. |
-| `resultados.txt` | Transcripción completa de la ejecución. |
-| `informe.md` | Informe de la práctica, análisis y respuestas a las preguntas de control. |
+| `U2_APE10_Ajila_Arelys.pdf` | Informe de la práctica. |
 | `run.sh` | Compilación y ejecución en Linux/macOS. |
 
 ## Modelo de tiempo
@@ -165,8 +163,3 @@ es siempre el proceso activo con el ID más alto.
 | Linux: `Permission denied` al usar `./run.sh` | Ejecuta `chmod +x run.sh`. |
 | Linux: `/usr/bin/env: 'bash\r'` | El archivo tiene saltos de línea de Windows. Ejecuta `sed -i 's/\r$//' run.sh`. |
 | Windows: las tildes se ven mal | Ejecuta `chcp 65001` antes del programa. |
-
-## Documentación
-
-[`informe.md`](informe.md) explica la falla paso a paso, el registro de
-mensajes, el análisis y las respuestas a las preguntas de control.
