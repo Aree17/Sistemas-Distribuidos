@@ -34,7 +34,6 @@ El primer arranque tarda unos minutos (descarga de dependencias + pruebas unitar
 ```
 APE11/
 ├── README.md                         ← este archivo
-├── tasks.md                          ← checklist de la práctica
 └── proyecto/
     ├── ape11-network.yml             ← override Docker aislado: red, imagen, nodos 5–7 (perfil "seven")
     ├── distributed/coordinator-cluster.yml   ← clúster base de 4 coordinadores (proyecto original)
