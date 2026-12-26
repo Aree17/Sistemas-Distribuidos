@@ -1,9 +1,0 @@
-1. ESTADO INICIAL (P5 es el coordinador)
-  P1  | ACTIVO   | coordinador conocido: P5
-  P2  | ACTIVO   | coordinador conocido: P5
-  P3  | ACTIVO   | coordinador conocido: P5
-  P4  | ACTIVO   | coordinador conocido: P5
-  P5  | ACTIVO   | coordinador conocido: P5
-
-2. FALLA Y DETECCIÓN
-  P5 fue desactivado. P2 no recibe respuesta y detecta la falla.
