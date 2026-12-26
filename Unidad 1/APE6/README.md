@@ -12,8 +12,6 @@ sensor_simulador.py ──MQTT──► Mosquitto ──► mqtt_rabbitmq_bridge
                                   └──► mqtt_subscriber.py ──► telemetria.db (SQLite)
 ```
 
-- **Explicación detallada:** [`explicacion_practica.md`](explicacion_practica.md)
-
 ## Estructura
 
 | Archivo | Función |
