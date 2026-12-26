@@ -82,8 +82,8 @@ No necesitas tener todo instalado para todas las prácticas. La siguiente tabla 
 | 1 | APE 3 — Estacionamiento | [`Unidad 1/APE3/Estacionamiento`](<Unidad 1/APE3/Estacionamiento/>) | Spring Boot + frontend web | Funcional |
 | 1 | APE 3 — Producto-Consumidor | [`Unidad 1/APE3/Producto-Consumidor`](<Unidad 1/APE3/Producto-Consumidor/>) | Spring Boot + Docker | Funcional |
 | 1 | APE 3 — Puente | [`Unidad 1/APE3/Puente`](<Unidad 1/APE3/Puente/>) | Spring Boot + frontend web | Funcional |
-| 1 | APE 4 | [`Unidad 1/APE4`](<Unidad 1/APE4/>) | Python, sockets, workers e IA | Requiere configuración |
-| 1 | APE 5 | [`Unidad 1/APE5`](<Unidad 1/APE5/>) | MQTT, RabbitMQ, SQLite, Docker | Versión previa con errores conocidos |
+| 1 | APE 4 | [`Unidad 1/APE4`](<Unidad 1/APE4/>) | Python, sockets, workers e IA | Funcional; IA opcional |
+| 1 | APE 5 | [`Unidad 1/APE5`](<Unidad 1/APE5/>) | MQTT, RabbitMQ, SQLite, Docker | Funcional; RabbitMQ sin uso |
 | 1 | APE 6 | [`Unidad 1/APE6`](<Unidad 1/APE6/>) | MQTT, RabbitMQ, Spring Boot, SQLite | Funcional con configuración |
 | 2 | APE 9 — Exclusión mutua | [`Unidad 2/APE9`](<Unidad 2/APE9/>) | Python, procesos y mensajes | Funcional |
 | 2 | APE 10 — Algoritmo Bully | [`Unidad 2/APE10`](<Unidad 2/APE10/>) | Java, algoritmo Bully | Funcional |
@@ -221,7 +221,7 @@ Esta actividad es una guía de análisis colaborativo sobre arquitecturas de sis
 - **Tecnologías:** Python, MQTT (Mosquitto), SQLite y Docker.
 - **Puertos:** MQTT `1883`; RabbitMQ `5672` y `15672`.
 
-**Qué hace:** simula vehículos que publican GPS, temperatura y combustible por MQTT. Un suscriptor guarda los datos en SQLite y muestra alertas. RabbitMQ se inicia con Docker, pero los scripts todavía no lo usan. Los simuladores requieren los ajustes indicados en su README.
+**Qué hace:** simula vehículos que publican GPS, temperatura y combustible por MQTT. Un suscriptor guarda los datos en SQLite y muestra alertas. RabbitMQ se inicia con Docker, pero los scripts todavía no lo usan.
 
 ---
 

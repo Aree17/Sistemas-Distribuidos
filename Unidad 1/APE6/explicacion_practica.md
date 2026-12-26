@@ -505,7 +505,7 @@ La adaptación no convierte al servidor en un router ni sustituye funciones de r
 |---|---|
 | Servicio Mosquitto | Activo, escuchando en `0.0.0.0:1883`. |
 | Conectividad MQTT local | `127.0.0.1:1883` accesible. |
-| Conectividad MQTT por IP LAN | `192.168.0.108:1883` accesible. |
+| Conectividad MQTT por IP LAN | `<IP_LOCAL>:1883` accesible. |
 | Suscripción MQTT de observación | Sin mensajes en `flota/#` durante 3 s. |
 | RabbitMQ | Puertos 5672 y 15672 cerrados. |
 | API | Puerto 8080 cerrado. |

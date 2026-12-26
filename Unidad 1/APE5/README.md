@@ -22,7 +22,7 @@ actuales lo utiliza.
 | `docker-compose.yml` | Broker Mosquitto (1883, 9001) y RabbitMQ (5672, consola 15672). |
 | `mosquitto/config/mosquitto.conf` | Listener 1883, acceso anónimo y persistencia. |
 | `sensor_simulador.py` | Simulador de sensores; topics `flota/<vehiculo>/<sensor>`. |
-| `puente_mqtt_rabbit.py` | Segundo simulador (laptop `Valverde`); topics `flota/Valverde/<vehiculo>/<sensor>`. Pese al nombre, solo publica en MQTT y requiere la corrección del paso 3. |
+| `puente_mqtt_rabbit.py` | Segundo simulador (laptop `Valverde`); topics `flota/Valverde/<vehiculo>/<sensor>`. Pese al nombre, solo publica en MQTT. |
 | `suscriptor_sqlite.py` | Se suscribe a `flota/+/gps`, `flota/+/temperatura`, `flota/+/combustible` y guarda en SQLite. |
 
 Tablas de `telemetria.db`: `gps_data`, `temp_data` y `fuel_data`.
@@ -78,22 +78,29 @@ python3 suscriptor_sqlite.py
 
 Salida esperada: `Base de datos inicializada.` y `Suscripción exitosa a los topics de la flota.`
 
-### Paso 3: ajustar los simuladores
+### Paso 3: configurar la IP del broker
 
-Los scripts necesitan estos cambios antes de ejecutarse. Hazlos una sola vez:
+Si todo se ejecuta en una sola computadora, no cambies nada: los scripts usan `localhost`.
 
-```bash
-# Dirección del broker: usa localhost o la IP del servidor (se obtiene con ip a)
-sed -i 's/^BROKER_HOST = .*/BROKER_HOST = "localhost"/' sensor_simulador.py puente_mqtt_rabbit.py
+Si los simuladores están en otra computadora:
 
-# Etiqueta del equipo, que falta en sensor_simulador.py
-sed -i '/^PUERTO = 1883/a LAPTOP_ORIGEN = "Laptop1"' sensor_simulador.py
+1. En la computadora que ejecuta Mosquitto, obtén su IP:
 
-# Condición de arranque, mal escrita en puente_mqtt_rabbit.py
-sed -i 's/^if _name_ == "_main_":/if __name__ == "__main__":/' puente_mqtt_rabbit.py
-```
+   ```bash
+   hostname -I
+   ```
 
-Sin los dos últimos cambios, ambos scripts terminan con `NameError`.
+   Si aparecen varias, usa la de la red Wi-Fi o Ethernet que comparten los equipos.
+
+2. En la computadora del simulador, escribe esa IP al inicio del script:
+
+   ```python
+   BROKER_HOST = "IP_DEL_SERVIDOR"
+   ```
+
+3. Cambia `LAPTOP_ORIGEN` por un nombre que identifique a ese equipo.
+
+No subas al repositorio las IP de tus equipos.
 
 ### Paso 4: ejecutar un simulador
 
@@ -129,7 +136,5 @@ sudo docker compose down
 
 | Síntoma | Solución |
 |---|---|
-| `NameError: name 'LAPTOP_ORIGEN' is not defined` | Aplica el segundo cambio del paso 3. |
-| `NameError: name '_name_' is not defined` | Aplica el tercer cambio del paso 3. |
 | `Connection refused` o tiempo de espera agotado | Comprueba `BROKER_HOST`, los contenedores y el firewall (`sudo ufw allow 1883/tcp`). |
 | El nombre `mosquitto_broker` ya está en uso | Ejecuta `sudo docker compose down` en la carpeta de la APE 6. |

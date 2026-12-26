@@ -4,8 +4,8 @@ import random
 import datetime
 import paho.mqtt.client as mqtt
 
-# IP de tu laptop principal (el servidor / broker)
-BROKER_HOST = "10.20.200.115"
+# IP de la computadora donde se ejecuta Mosquitto (ver README.md)
+BROKER_HOST = "localhost"
 BROKER = BROKER_HOST
 PUERTO = 1883
 
@@ -86,5 +86,5 @@ def main():
         client.disconnect()
 
 
-if _name_ == "_main_":
+if __name__ == "__main__":
     main()

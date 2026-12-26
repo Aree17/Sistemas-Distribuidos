@@ -79,6 +79,30 @@ python3 sensor_simulador.py
 
 Paho puede mostrar un aviso de obsolescencia sobre los callbacks, porque los scripts usan la versión 1 de esa API.
 
+### Usar varias computadoras
+
+Mosquitto, RabbitMQ y Spring Boot se ejecutan en una computadora, que actúa como servidor. Lo más sencillo es dejar también allí el puente y ejecutar solo los sensores en las demás.
+
+1. En el servidor, obtén su IP:
+
+   ```bash
+   hostname -I
+   ```
+
+   Si aparecen varias, usa la de la red Wi-Fi o Ethernet que comparten los equipos.
+
+2. En cada computadora con sensores, escribe esa IP en `sensor_simulador.py`:
+
+   ```python
+   BROKER = "IP_DEL_SERVIDOR"
+   ```
+
+   Haz lo mismo en `mqtt_subscriber.py` si el suscriptor se ejecuta en otra computadora.
+
+3. Si el servidor usa el firewall `ufw`, permite MQTT con `sudo ufw allow 1883/tcp`.
+
+No subas al repositorio las IP de tus equipos.
+
 ### Comprobación
 
 ```bash
@@ -168,7 +192,7 @@ En el **servidor** ejecutar:
 ipconfig
 ```
 
-Anotar la IPv4 de Wi-Fi o Ethernet de la red compartida; no usar la de Docker, WSL ni una interfaz desconectada. Por ejemplo, `192.168.1.50` es solo un ejemplo: sustituirlo por la IP real. La IP observada anteriormente, `192.168.0.108`, tampoco está confirmada como servidor.
+Anotar la IPv4 de Wi-Fi o Ethernet de la red compartida; no usar la de Docker, WSL ni una interfaz desconectada. En los ejemplos, sustituir `IP_DEL_SERVIDOR` por esa dirección.
 
 **Cambiar toda IP fija heredada de otra computadora y los `localhost` de los componentes que se conectan a un servidor remoto.** `localhost` significa el equipo que ejecuta el proceso, no el servidor del grupo. La revisión encontró principalmente `localhost`; buscar también otras direcciones incrustadas en la copia actual.
 
@@ -183,8 +207,8 @@ Anotar la IPv4 de Wi-Fi o Ethernet de la red compartida; no usar la de Docker, W
 Ejemplo en Python, respetando los nombres reales de las variables que ya utiliza cada archivo:
 
 ```python
-BROKER = "192.168.1.50"  # Sustituir por la IP real
-RABBITMQ_HOST = "192.168.1.50"  # Solo en el puente
+BROKER = "IP_DEL_SERVIDOR"
+RABBITMQ_HOST = "IP_DEL_SERVIDOR"  # Solo en el puente
 ```
 
 Mantener MQTT en 1883 y AMQP en 5672 salvo que se hayan cambiado sus publicaciones. No usar `http://`, puertos ni rutas dentro de las variables de host. Para una prueba íntegramente local se puede usar `127.0.0.1` en todos los destinos. Si el servidor cambia de red o recibe otra IP, actualizar los clientes; una reserva DHCP en el router permite conservar su dirección.

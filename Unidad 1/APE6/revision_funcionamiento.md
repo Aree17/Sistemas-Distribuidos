@@ -5,7 +5,7 @@
 - **Objeto revisado:** copia local del proyecto de mensajería distribuida con MQTT y RabbitMQ/Spring Boot ubicada en `Unidad 1/APE6`.
 - **Tipo de intervención:** diagnóstico y documentación, sin modificar código, configuración, dependencias, red, puertos, credenciales, Docker ni bases de datos.
 - **Fecha de observación:** 2026-11-08, aproximadamente 10:45 (UTC-05:00).
-- **Equipo de observación:** Windows 11 Home 10.0.26200, hostname `Are`, IP LAN observada `192.168.0.108` en la interfaz Wi-Fi. Esta IP **no está declarada en el proyecto** y no se pudo confirmar que sea la del equipo servidor.
+- **Equipo de observación:** Windows 11 Home 10.0.26200, IP LAN observada `<IP_LOCAL>` en la interfaz Wi-Fi. Esta IP **no está declarada en el proyecto** y no se pudo confirmar que sea la del equipo servidor.
 - **Límite principal:** solo se dispone de este equipo. No se verificó acceso desde otras computadoras ni se dispone de un entorno de prueba aislado para publicar, consumir o persistir mensajes con efectos.
 
 > La revisión distingue entre lo **observado en ejecución**, lo **inferido del código** y lo que quedó **pendiente**. No se afirma funcionamiento integral del sistema.
@@ -40,7 +40,7 @@ No existen:
 
 ### 1.2 Estado de Git
 
-- Repositorio Git en `C:\Users\Are\Desktop\Sistemas-Distribuidos`.
+- Repositorio Git en `<CARPETA_DE_TRABAJO>\Sistemas-Distribuidos`.
 - Último commit observado: `b8a881fcd408b3ceb783990b5aac600d4f70c0aa` (`Practica Completa`).
 - `git status --short` mostró únicamente `?? tasks.md`; no había cambios ni archivos borrados en el resto del proyecto.
 - No se hicieron commits, resets ni limpiezas.
@@ -49,7 +49,7 @@ No existen:
 
 Se generó un inventario fuera del proyecto en:
 
-`C:\Users\Are\AppData\Local\Temp\opencode\ape6_review\inventory_before.txt`
+`<CARPETA_TEMPORAL>\opencode\ape6_review\inventory_before.txt`
 
 Huellas registradas (no se divulgó contenido de archivos):
 
@@ -139,10 +139,10 @@ D64CC7B67ED5A8B06D87284AB91F01381DF94AF1128453DB9FCA774F27152256  mqtt_subscribe
 ### 2.4 Distinción entre `localhost`, contenedores y red de equipos
 
 - En el **código Python** y en la **configuración por defecto de Spring**, el destino es `localhost`. Eso solo funciona si el componente y el broker están en la misma computadora.
-- El Mosquitto **nativo** observado escucha en `0.0.0.0:1883`, por lo que sí acepta conexiones por la IP de este equipo (`192.168.0.108`). No se verificó desde otra computadora.
+- El Mosquitto **nativo** observado escucha en `0.0.0.0:1883`, por lo que sí acepta conexiones por la IP de este equipo (`<IP_LOCAL>`). No se verificó desde otra computadora.
 - RabbitMQ no está en ejecución. Si se levantara con el `docker-compose.yml`, publicaría `5672` y `15672` en todas las interfaces del host, pero no se comprobó.
 - Spring Boot, si se inicia, escucharía por defecto en todas las interfaces; no se inició.
-- La adaptación declarada “una computadora como servidor y los equipos se conectan por su IP” **no se refleja en los archivos actuales**: no hay IP del servidor, ni perfil de configuración, ni variables de entorno. La única IP LAN observada es `192.168.0.108`, pero no está confirmada como servidor.
+- La adaptación declarada “una computadora como servidor y los equipos se conectan por su IP” **no se refleja en los archivos actuales**: no hay IP del servidor, ni perfil de configuración, ni variables de entorno. La única IP LAN observada es `<IP_LOCAL>`, pero no está confirmada como servidor.
 - El comentario de `GpsConsumer.java` menciona un campo `laptop_origen`, pero ni el simulador ni el puente lo generan. No se debe suponer que ese campo existe en los mensajes reales.
 
 ---
@@ -188,10 +188,10 @@ D64CC7B67ED5A8B06D87284AB91F01381DF94AF1128453DB9FCA774F27152256  mqtt_subscribe
 | Prueba | Resultado | Interpretación |
 |---|---|---|
 | `Test-NetConnection 127.0.0.1 -Port 1883` | `True` | MQTT local accesible. |
-| `Test-NetConnection 192.168.0.108 -Port 1883` | `True` | MQTT accesible por la IP LAN de este equipo. |
-| `Test-NetConnection 192.168.0.108 -Port 5672` | `False` | RabbitMQ no accesible. |
-| `Test-NetConnection 192.168.0.108 -Port 15672` | `False` | Consola RabbitMQ no accesible. |
-| `Test-NetConnection 192.168.0.108 -Port 8080` | `False` | API no accesible. |
+| `Test-NetConnection <IP_LOCAL> -Port 1883` | `True` | MQTT accesible por la IP LAN de este equipo. |
+| `Test-NetConnection <IP_LOCAL> -Port 5672` | `False` | RabbitMQ no accesible. |
+| `Test-NetConnection <IP_LOCAL> -Port 15672` | `False` | Consola RabbitMQ no accesible. |
+| `Test-NetConnection <IP_LOCAL> -Port 8080` | `False` | API no accesible. |
 | `mosquitto_sub -h 127.0.0.1 -t 'flota/#' -v -W 3 -C 5` | Exit 0, sin mensajes | No había publicaciones activas durante la ventana de observación. |
 
 La prueba MQTT fue solo de lectura: no publicó, no retuvo mensajes ni modificó el broker.
@@ -341,7 +341,7 @@ No existe frontend en el proyecto. No se creó ninguno.
 ### 5.3 Limitaciones de acceso y de entorno
 
 - No se dispone del equipo servidor ni de las otras computadoras para probar la conexión por IP.
-- No se conoce la IP real del servidor; `192.168.0.108` es solo la IP LAN de esta máquina.
+- No se conoce la IP real del servidor; `<IP_LOCAL>` es solo la IP LAN de esta máquina.
 - No hay un entorno de prueba separado para publicar/consumir mensajes con efectos. Por eso no se ejecutaron publicaciones, arranque de consumidores ni pruebas de persistencia.
 - No se instalaron `pika`, Maven, RabbitMQ ni se inició Docker, conforme a las restricciones.
 - No se ejecutaron migraciones ni se modificaron bases de datos.
@@ -353,7 +353,7 @@ No existe frontend en el proyecto. No se creó ninguno.
 
 **No pudo verificarse el funcionamiento integral del sistema en esta computadora.**
 
-- **Funcionamiento parcial observado:** Mosquitto nativo está activo y responde en `127.0.0.1:1883` y en `192.168.0.108:1883`; los scripts Python tienen sintaxis válida; `paho-mqtt` 2.2.0 está instalado en Python 3.13.
+- **Funcionamiento parcial observado:** Mosquitto nativo está activo y responde en `127.0.0.1:1883` y en `<IP_LOCAL>:1883`; los scripts Python tienen sintaxis válida; `paho-mqtt` 2.2.0 está instalado en Python 3.13.
 - **Bloqueos confirmados:** falta `pika`; RabbitMQ no está en ejecución; la API no está en ejecución; no hay Maven ni JDK 17 en PATH; el daemon de Docker no está disponible; las dependencias Maven no están en la caché local.
 - **Errores de código detectados (sin corregir):** GPS no se almacena; la API devuelve datos fijos; el exchange y los bindings declarados no son usados por el puente; `cola.notificaciones` no tiene consumidor; el campo `laptop_origen` no se produce.
 - **Problemas del traslado:** `localhost` fijo en los tres scripts y en la configuración por defecto de Spring; ausencia de IP/configuración del servidor; dependencias no trasladadas; posible conflicto de puerto 1883 entre Mosquitto nativo y el contenedor.
@@ -445,7 +445,7 @@ rabbitmqadmin publish exchange=<EXCHANGE_PRUEBA> routing_key=<CLAVE_PRUEBA> payl
 
 | Dato | Estado |
 |---|---|
-| IP real del servidor | DESCONOCIDO; solo se observó `192.168.0.108` como IP de este equipo. |
+| IP real del servidor | DESCONOCIDO; solo se observó `<IP_LOCAL>` como IP de este equipo. |
 | Nombre/hostname del servidor | DESCONOCIDO. |
 | Usuario y contraseña de RabbitMQ | DESCONOCIDOS; no hay configuración en el proyecto. |
 | Si RabbitMQ se ejecutará en Docker o nativo | DESCONOCIDO. |
@@ -468,4 +468,4 @@ rabbitmqadmin publish exchange=<EXCHANGE_PRUEBA> routing_key=<CLAVE_PRUEBA> payl
 - Salida de `docker info`: no se puede conectar al daemon; WSL `docker-desktop` detenido.
 - Salida de `docker compose config`: configuración válida, advertencia por `version` obsoleta.
 - `git status`: solo `?? tasks.md`.
-- Inventario SHA-256 conservado en `C:\Users\Are\AppData\Local\Temp\opencode\ape6_review\inventory_before.txt`.
+- Inventario SHA-256 conservado en `<CARPETA_TEMPORAL>\opencode\ape6_review\inventory_before.txt`.

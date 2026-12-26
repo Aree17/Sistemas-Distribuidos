@@ -4,16 +4,16 @@ import json
 import time
 from agente_ia import consultar_agente_ia
 
-# Direcciones IP reales de las computadoras remotas de tus compañeros/laboratorio
+# Dirección de cada worker. Para usar otras computadoras, reemplaza 127.0.0.1
+# por la IP de cada una (ver README.md).
 WORKERS = [
-    ("192.168.1.102", 7001),  # Computadora Remota 1 (Worker 1)
-    #("192.168.100.120", 7001), # Computadora Remota 2 (Worker 2)
-    ("192.168.1.112", 7001) # Computadora Remota 3 (Worker 3)
+    ("127.0.0.1", 7001),  # Worker 0: pedidos críticos
+    ("127.0.0.1", 7002),  # Worker 1: pedidos normales
 ]
 
 def productor_pruebas_simultaneas(queue_pedidos):
     print("\n==================================================")
-    print("   SERVIDOR CENTRAL (10.20.203.118) ACTIVO        ")
+    print("             SERVIDOR CENTRAL ACTIVO              ")
     print("==================================================")
     
     # Ráfaga de pedidos simultáneos para la Fase 3[cite: 32]

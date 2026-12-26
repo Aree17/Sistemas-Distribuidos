@@ -33,7 +33,7 @@ def decision_ia(data):
 
         resultado = response.json().get("response", "")
 
-        if "CRITICO" in resultado.upper():
+        if "CRITICO" in resultado.upper().replace("Í", "I"):
             return 0
         return 1
 

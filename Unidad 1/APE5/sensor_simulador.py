@@ -4,9 +4,11 @@ import random
 import datetime
 import paho.mqtt.client as mqtt
 
-BROKER_HOST = "10.20.200.115"
+# IP de la computadora donde se ejecuta Mosquitto (ver README.md)
+BROKER_HOST = "localhost"
 BROKER = BROKER_HOST
 PUERTO = 1883
+LAPTOP_ORIGEN = "Laptop1"
 VEHICULOS = ["vehiculo_01", "vehiculo_02", "vehiculo_03"]
 
 

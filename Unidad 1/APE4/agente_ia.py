@@ -52,7 +52,7 @@ def consultar_agente_ia(data):
         print(f"------------------------------------------\n")
 
         # Criterio de distribución para los workers
-        if "CRITICO" in texto.upper():
+        if "CRITICO" in texto.upper().replace("Í", "I"):
             return 0  # Enruta al Worker 7001
         return 1      # Enruta al Worker 7002
 

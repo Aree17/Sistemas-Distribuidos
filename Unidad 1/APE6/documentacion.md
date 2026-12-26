@@ -15,12 +15,12 @@ Documentos detallados generados:
 
 ## 2. Inventario y estado inicial
 
-- **Raíz revisada:** `C:\Users\Are\Desktop\Sistemas-Distribuidos\Unidad 1\APE6`.
-- **Repositorio Git:** `C:\Users\Are\Desktop\Sistemas-Distribuidos`.
+- **Raíz revisada:** `<CARPETA_DE_TRABAJO>\Sistemas-Distribuidos\Unidad 1\APE6`.
+- **Repositorio Git:** `<CARPETA_DE_TRABAJO>\Sistemas-Distribuidos`.
 - **Commit observado:** `b8a881fcd408b3ceb783990b5aac600d4f70c0aa` (`Practica Completa`).
 - **Estado inicial de Git:** solo `?? tasks.md`; el resto del proyecto sin cambios.
 - **Archivos originales inventariados:** 21, con huellas SHA-256 conservadas en:
-  `C:\Users\Are\AppData\Local\Temp\opencode\ape6_review\inventory_before.txt`.
+  `<CARPETA_TEMPORAL>\opencode\ape6_review\inventory_before.txt`.
 
 Componentes encontrados:
 
@@ -62,7 +62,7 @@ Flujo real:
 6. `cola.notificaciones` no tiene consumidor.
 7. `FleetController` devuelve datos fijos; no consulta RabbitMQ, SQLite ni H2.
 
-**Adaptación por IP:** está descrita en el objetivo, pero no implementada. Los tres scripts usan `localhost` y Spring no declara el host del broker. La única IP LAN observada es `192.168.0.108`, no confirmada como servidor.
+**Adaptación por IP:** está descrita en el objetivo, pero no implementada. Los tres scripts usan `localhost` y Spring no declara el host del broker. La única IP LAN observada es `<IP_LOCAL>`, no confirmada como servidor.
 
 ---
 
@@ -85,7 +85,7 @@ Flujo real:
 | RabbitMQ | Sin servicio; 5672 y 15672 cerrados | FALLÓ |
 | API Spring | 8080 cerrado | FALLÓ |
 | MQTT local 127.0.0.1:1883 | Accesible | VERIFICADO |
-| MQTT LAN 192.168.0.108:1883 | Accesible | VERIFICADO |
+| MQTT LAN `<IP_LOCAL>:1883` | Accesible | VERIFICADO |
 | Suscripción `flota/#` | Sin mensajes en 3 s | VERIFICADO |
 | Compose `config` | Válido; advertencia por `version` obsoleta | VERIFICADO |
 
@@ -266,7 +266,7 @@ Solo en un entorno aislado, con vhost/colas de prueba y credenciales propias. No
 
 | Dato | Estado |
 |---|---|
-| IP real del servidor | DESCONOCIDO; `192.168.0.108` es la IP LAN de este equipo, no confirmada como servidor. |
+| IP real del servidor | DESCONOCIDO; `<IP_LOCAL>` es la IP LAN de este equipo, no confirmada como servidor. |
 | Hostname del servidor | DESCONOCIDO. |
 | Credenciales RabbitMQ | DESCONOCIDAS; no configuradas en el proyecto. |
 | RabbitMQ en Docker o nativo | DESCONOCIDO. |

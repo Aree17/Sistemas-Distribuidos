@@ -73,35 +73,50 @@ OLLAMA_MODEL=qwen3-coder:30b
 
 ### 2. Direcciones de los workers
 
-Editar la lista `WORKERS` al inicio de `main.py` con la IP y el puerto de cada computadora trabajadora.
-El agente devuelve los índices 0 y 1, así que deben existir **al menos dos** entradas:
+De forma predeterminada, `main.py` envía los pedidos a dos workers en la misma computadora (puertos 7001 y 7002), por lo que no hay que cambiar nada para una prueba local.
 
-```python
-WORKERS = [
-    ("192.168.1.102", 7001),  # Worker 0: pedidos CRITICOS
-    ("192.168.1.112", 7001),  # Worker 1: pedidos NORMALES
-]
-```
+Para usar varias computadoras:
 
-Para obtener la IP de cada equipo, ejecuta `ip a`.
+1. En cada computadora que ejecute un worker, obtén su IP:
 
-Para probar todo en una sola computadora, cambia las direcciones con:
+   ```bash
+   hostname -I
+   ```
 
-```bash
-sed -i 's/("192.168.1.102", 7001)/("127.0.0.1", 7001)/; s/("192.168.1.112", 7001)/("127.0.0.1", 7002)/' main.py
-```
+   Si aparecen varias, usa la de la red Wi-Fi o Ethernet que comparten los equipos.
+
+2. En la computadora principal, escribe esas IP en la lista `WORKERS` de `main.py`:
+
+   ```python
+   WORKERS = [
+       ("IP_DEL_WORKER_0", 7001),  # Worker 0: pedidos críticos
+       ("IP_DEL_WORKER_1", 7001),  # Worker 1: pedidos normales
+   ]
+   ```
+
+3. Comprueba la conexión con `ping IP_DEL_WORKER_0`.
+
+La lista debe tener al menos dos entradas. No subas al repositorio las IP de tus equipos.
 
 ## Ejecución
 
-### Paso 1 — Iniciar los workers (en cada computadora remota)
+### Paso 1 — Iniciar los workers
+
+**En una sola computadora**, abre dos terminales. En la primera:
 
 ```bash
 python3 worker.py 7001
 ```
 
-Cada worker muestra: `Nodo trabajador activo y escuchando en el puerto 7001...`
+En la segunda:
 
-En una sola computadora, abre dos terminales y ejecuta `python3 worker.py 7001` en una y `python3 worker.py 7002` en la otra.
+```bash
+python3 worker.py 7002
+```
+
+**En varias computadoras**, ejecuta `python3 worker.py 7001` en cada una.
+
+Cada worker muestra: `Nodo trabajador activo y escuchando en el puerto 7001...`
 
 ### Paso 2 — Iniciar el servidor central
 
