@@ -1,4 +1,8 @@
-# APE 11 — Tolerancia a Fallas Bizantinas (BFT)
+# APE 11 — Tolerancia a fallas bizantinas (BFT)
+
+[← Volver al portafolio](../../README.md)
+
+## En qué se basa la práctica
 
 Simulación de consenso con nodos bizantinos sobre el clúster de coordinadores del proyecto
 "Sistema de Votación en Tiempo Real" (Unidad 1). Cada nodo es un contenedor Docker

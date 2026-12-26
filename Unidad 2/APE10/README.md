@@ -1,6 +1,6 @@
-[← Volver al portafolio](../../README.md)
-
 # APE 10 — Algoritmo de elección de coordinador (Bully)
+
+[← Volver al portafolio](../../README.md)
 
 ## En qué se basa la práctica
 

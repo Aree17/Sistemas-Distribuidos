@@ -1,8 +1,8 @@
+# APE 4 — Gateway distribuido con agente de IA
+
 [← Volver al portafolio](../../README.md)
 
-# APE4 — Procesamiento distribuido con IPC, sockets TCP y agente de IA
-
-## Descripción
+## En qué se basa la práctica
 
 Sistema distribuido en Python que procesa una ráfaga de pedidos simultáneos:
 
@@ -36,7 +36,9 @@ clientes, consulta a Ollama y los reparte entre dos servidores locales (puertos 
 - Un servidor Open WebUI/Ollama es opcional: sin él, `main.py` envía todos los pedidos al worker 0 y `gateway.py` usa Round Robin.
 - Para usar varias computadoras, deben estar en la misma red.
 
-## Instalación en Linux
+## Instalación
+
+### Linux
 
 En Debian o Ubuntu:
 
@@ -50,11 +52,29 @@ source .venv/bin/activate
 pip install requests python-dotenv
 ```
 
-Activa el entorno con `source .venv/bin/activate` en cada terminal nueva. Si un worker tiene activo el firewall `ufw`, permite su puerto:
+Activa el entorno con `source .venv/bin/activate` en cada terminal nueva.
 
-```bash
-sudo ufw allow 7001/tcp
+### Windows
+
+En PowerShell:
+
+```powershell
+winget install --id Python.Python.3.13 -e
+winget install --id Git.Git -e
 ```
+
+Cierra PowerShell, abre una ventana nueva y ejecuta:
+
+```powershell
+git clone https://github.com/Aree17/Sistemas-Distribuidos.git
+cd "Sistemas-Distribuidos/Unidad 1/APE4"
+python -m venv .venv
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.venv/Scripts/Activate.ps1
+pip install requests python-dotenv
+```
+
+En cada terminal nueva, repite las líneas de `Set-ExecutionPolicy` y `Activate.ps1`. El permiso solo dura mientras la ventana está abierta.
 
 ## Configuración
 
@@ -79,9 +99,8 @@ Para usar varias computadoras:
 
 1. En cada computadora que ejecute un worker, obtén su IP:
 
-   ```bash
-   hostname -I
-   ```
+   - Linux: `hostname -I`
+   - Windows: `ipconfig` (dirección IPv4)
 
    Si aparecen varias, usa la de la red Wi-Fi o Ethernet que comparten los equipos.
 
@@ -95,10 +114,15 @@ Para usar varias computadoras:
    ```
 
 3. Comprueba la conexión con `ping IP_DEL_WORKER_0`.
+4. Si el firewall del worker bloquea el puerto, permítelo:
+   - Linux: `sudo ufw allow 7001/tcp`
+   - Windows, en PowerShell como administrador: `New-NetFirewallRule -DisplayName 'APE4 worker' -Direction Inbound -Action Allow -Protocol TCP -LocalPort 7001 -Profile Private`
 
 La lista debe tener al menos dos entradas. No subas al repositorio las IP de tus equipos.
 
 ## Ejecución
+
+Los ejemplos usan `python3`, el comando de Linux; **en Windows, escribe `python`**. Todo se ejecuta con el entorno virtual activado, desde `Unidad 1/APE4`.
 
 ### Paso 1 — Iniciar los workers
 

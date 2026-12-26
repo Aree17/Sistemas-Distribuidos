@@ -1,8 +1,8 @@
+# APE 5 — Mensajería MQTT, RabbitMQ y SQLite
+
 [← Volver al portafolio](../../README.md)
 
-# APE5 — Telemetría de flota vehicular con MQTT y SQLite
-
-## Descripción
+## En qué se basa la práctica
 
 Simulación de una flota de vehículos que envía telemetría por **MQTT**:
 
@@ -35,7 +35,9 @@ Tablas de `telemetria.db`: `gps_data`, `temp_data` y `fuel_data`.
 
 La APE 6 usa los mismos puertos y nombres de contenedor, así que no se pueden ejecutar a la vez.
 
-## Instalación en Linux
+## Instalación
+
+### Linux
 
 Instala Docker con la [guía oficial de tu distribución](https://docs.docker.com/engine/install/). En Ubuntu también puedes usar:
 
@@ -57,7 +59,32 @@ pip install "paho-mqtt>=2.0"
 
 Activa el entorno con `source venv/bin/activate` en cada terminal nueva.
 
+### Windows
+
+En PowerShell:
+
+```powershell
+winget install --id Docker.DockerDesktop -e
+winget install --id Python.Python.3.13 -e
+winget install --id Git.Git -e
+```
+
+Abre Docker Desktop y espera a que indique "Engine running". Cierra PowerShell, abre una ventana nueva y ejecuta:
+
+```powershell
+git clone https://github.com/Aree17/Sistemas-Distribuidos.git
+cd "Sistemas-Distribuidos/Unidad 1/APE5"
+python -m venv venv
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+venv/Scripts/Activate.ps1
+pip install "paho-mqtt>=2.0"
+```
+
+En cada terminal nueva, repite las líneas de `Set-ExecutionPolicy` y `Activate.ps1`.
+
 ## Ejecución
+
+Los ejemplos usan los comandos de Linux. **En Windows, escribe `python` en lugar de `python3` y quita `sudo`**; lo demás es igual.
 
 ### Paso 1: levantar los brokers
 
@@ -86,9 +113,8 @@ Si los simuladores están en otra computadora:
 
 1. En la computadora que ejecuta Mosquitto, obtén su IP:
 
-   ```bash
-   hostname -I
-   ```
+   - Linux: `hostname -I`
+   - Windows: `ipconfig` (dirección IPv4)
 
    Si aparecen varias, usa la de la red Wi-Fi o Ethernet que comparten los equipos.
 
@@ -136,5 +162,6 @@ sudo docker compose down
 
 | Síntoma | Solución |
 |---|---|
-| `Connection refused` o tiempo de espera agotado | Comprueba `BROKER_HOST`, los contenedores y el firewall (`sudo ufw allow 1883/tcp`). |
+| `Connection refused` o tiempo de espera agotado | Comprueba `BROKER_HOST`, los contenedores y el firewall. Linux: `sudo ufw allow 1883/tcp`. Windows, como administrador: `New-NetFirewallRule -DisplayName 'MQTT' -Direction Inbound -Action Allow -Protocol TCP -LocalPort 1883 -Profile Private`. |
+| Windows: Docker no responde | Abre Docker Desktop y espera a que indique "Engine running". |
 | El nombre `mosquitto_broker` ya está en uso | Ejecuta `sudo docker compose down` en la carpeta de la APE 6. |

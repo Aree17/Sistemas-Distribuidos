@@ -18,25 +18,56 @@ La práctica resuelve problemas clásicos de concurrencia con hilos en Java: exc
 | 4. Cruce de vehículos | Una sola dirección activa | [`Puente`](Puente/README.md) |
 | 5. Centro de impresión | Orden entre procesos | Descrito en el informe |
 
-## Instalación en Linux
+## Requisitos
 
-Los tres proyectos necesitan JDK 17 o superior y Maven 3.6.3 o superior. En Debian o Ubuntu:
+- JDK 17 o superior y Maven 3.6.3 o superior.
+- Git, para descargar el repositorio.
+- Internet en la primera ejecución, para descargar las dependencias.
+
+## Instalación
+
+### Linux
+
+En Debian o Ubuntu:
 
 ```bash
 sudo apt update
 sudo apt install -y git openjdk-17-jdk maven
 java -version
 mvn -version
-```
-
-Si tu distribución no ofrece `openjdk-17-jdk`, instala `openjdk-21-jdk`.
-
-```bash
 git clone https://github.com/Aree17/Sistemas-Distribuidos.git
 cd "Sistemas-Distribuidos/Unidad 1/APE3"
 ```
 
-La primera ejecución de Maven necesita Internet para descargar las dependencias.
+Si tu distribución no ofrece `openjdk-17-jdk`, instala `openjdk-21-jdk`.
+
+### Windows
+
+En PowerShell:
+
+```powershell
+winget install --id EclipseAdoptium.Temurin.21.JDK -e
+winget install --id Git.Git -e
+```
+
+Maven no está en `winget`, así que se descarga de Apache y se agrega al `PATH` del usuario:
+
+```powershell
+Invoke-WebRequest https://archive.apache.org/dist/maven/maven-3/3.9.9/binaries/apache-maven-3.9.9-bin.zip -OutFile "$env:TEMP/maven.zip"
+Expand-Archive "$env:TEMP/maven.zip" -DestinationPath "$HOME/maven"
+[Environment]::SetEnvironmentVariable('Path', [Environment]::GetEnvironmentVariable('Path','User') + ";$HOME\maven\apache-maven-3.9.9\bin", 'User')
+```
+
+Cierra PowerShell, abre una ventana nueva y ejecuta:
+
+```powershell
+java -version
+mvn -version
+git clone https://github.com/Aree17/Sistemas-Distribuidos.git
+cd "Sistemas-Distribuidos/Unidad 1/APE3"
+```
+
+Si `mvn -version` muestra otro Java, revisa la variable de entorno `JAVA_HOME`.
 
 ## Ejecución
 

@@ -1,6 +1,6 @@
-[← Volver al portafolio](../../README.md)
-
 # APE 9 — Exclusión mutua distribuida
+
+[← Volver al portafolio](../../README.md)
 
 ## En qué se basa la práctica
 

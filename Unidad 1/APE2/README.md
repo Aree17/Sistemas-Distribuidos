@@ -25,10 +25,12 @@ Cada línea de los archivos tiene la forma `identificador|texto`. El identificad
 
 ## Requisitos
 
-- Linux con Python 3.8 o superior. No se necesitan librerías externas.
+- Python 3.8 o superior. No se necesitan librerías externas.
 - Git, para descargar el repositorio.
 
-## Instalación en Linux
+## Instalación
+
+### Linux
 
 En Debian o Ubuntu:
 
@@ -41,11 +43,29 @@ cd "Sistemas-Distribuidos/Unidad 1/APE2"
 
 En otras distribuciones, instala `git` y `python3` con su gestor de paquetes.
 
+### Windows
+
+En PowerShell:
+
+```powershell
+winget install --id Python.Python.3.13 -e
+winget install --id Git.Git -e
+```
+
+Cierra PowerShell, abre una ventana nueva y ejecuta:
+
+```powershell
+git clone https://github.com/Aree17/Sistemas-Distribuidos.git
+cd "Sistemas-Distribuidos/Unidad 1/APE2"
+```
+
 ## Ejecución
 
-Abre tres terminales en la carpeta `Unidad 1/APE2`.
+Abre terminales separadas en la carpeta `Unidad 1/APE2` e inicia primero el servidor.
 
-**Terminal 1: servidor (se inicia primero)**
+### Linux
+
+**Terminal 1: servidor**
 
 ```bash
 python3 servidor/servidor.py
@@ -63,7 +83,35 @@ python3 cliente/cliente.py
 tail -f canal/entrada_servidor.txt canal/salida_servidor.txt
 ```
 
-Escribe varios mensajes en el cliente. Con `salir` termina el cliente y con `Ctrl+C` se detienen el servidor y `tail`.
+### Windows
+
+**Terminal 1: servidor**
+
+```powershell
+python servidor/servidor.py
+```
+
+**Terminal 2: cliente**
+
+```powershell
+python cliente/cliente.py
+```
+
+**Terminal 3: ver los mensajes que llegan al servidor**
+
+```powershell
+Get-Content canal/entrada_servidor.txt -Wait -Encoding UTF8
+```
+
+**Terminal 4: ver las respuestas**
+
+```powershell
+Get-Content canal/salida_servidor.txt -Wait -Encoding UTF8
+```
+
+### Uso
+
+Escribe varios mensajes en el cliente. Con `salir` termina el cliente y con `Ctrl+C` se detienen los demás programas.
 
 ## Resultado esperado
 
@@ -90,6 +138,7 @@ El identificador cambia en cada envío.
 | Síntoma | Solución |
 |---|---|
 | `Sin respuesta: comprueba que el servidor esté en ejecución.` | Inicia el servidor. El mensaje pendiente se procesará al arrancar. |
-| `tail` indica que el archivo no existe | Inicia primero el servidor, que crea ambos archivos. |
-| `Permission denied` al escribir en `canal/` | Da permiso a tu usuario: `chmod u+rwx canal`. |
-| Quieres empezar desde cero | Detén ambos programas y ejecuta `rm -f canal/*.txt`. |
+| `tail` o `Get-Content` indica que el archivo no existe | Inicia primero el servidor, que crea ambos archivos. |
+| Linux: `Permission denied` al escribir en `canal/` | Da permiso a tu usuario: `chmod u+rwx canal`. |
+| Quieres empezar desde cero | Detén ambos programas y ejecuta `rm -f canal/*.txt` en Linux o `Remove-Item canal/*.txt` en Windows. |
+| Windows: no se reconoce `python` o se abre Microsoft Store | Instala Python y abre una ventana nueva. También puedes probar con `py`. |

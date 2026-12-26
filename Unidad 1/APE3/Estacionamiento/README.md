@@ -57,14 +57,9 @@ Ubicación: `src/frontend/`
 
 
 
-## Instalación en Linux
+## Instalación
 
-Se necesita JDK 17 o superior y Maven 3.6.3 o superior. En Debian o Ubuntu:
-
-```bash
-sudo apt update
-sudo apt install -y openjdk-17-jdk maven
-```
+Se necesita JDK 17 o superior y Maven 3.6.3 o superior. Los pasos para Linux y Windows están en el [README de la APE 3](../README.md#instalación).
 
 ## Ejecución
 
@@ -72,8 +67,16 @@ sudo apt install -y openjdk-17-jdk maven
 
 Desde `Unidad 1/APE3/Estacionamiento`:
 
+Linux:
+
 ```bash
 mvn spring-boot:run -Dmaven.test.skip=true
+```
+
+Windows (las comillas son necesarias en PowerShell):
+
+```powershell
+mvn spring-boot:run "-Dmaven.test.skip=true"
 ```
 
 La opción `-Dmaven.test.skip=true` es necesaria porque el proyecto incluye una prueba, pero el `pom.xml` no declara la dependencia de pruebas de Spring Boot.
@@ -84,19 +87,36 @@ El servidor queda en `http://localhost:8080`. También se puede ejecutar la clas
 
 En otra terminal, desde la misma carpeta:
 
+Linux:
+
 ```bash
 xdg-open src/frontend/index.html
+```
+
+Windows:
+
+```powershell
+Invoke-Item src/frontend/index.html
 ```
 
 Pulsa **Iniciar simulación**. La dirección del backend está en la constante `API` de `src/frontend/app.js`.
 
 ### 3. Probar sin la interfaz
 
+Linux:
+
 ```bash
 curl -X POST http://localhost:8080/api/estacionamiento/iniciar \
   -H "Content-Type: application/json" \
   -d '{"totalVehiculos": 10, "capacidad": 4}'
 curl http://localhost:8080/api/estacionamiento/estado
+```
+
+Windows:
+
+```powershell
+Invoke-RestMethod -Method Post http://localhost:8080/api/estacionamiento/iniciar -ContentType 'application/json' -Body '{"totalVehiculos": 10, "capacidad": 4}'
+Invoke-RestMethod http://localhost:8080/api/estacionamiento/estado
 ```
 
 Para detener el servidor, presiona `Ctrl+C`.

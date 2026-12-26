@@ -37,7 +37,9 @@ Una interfaz web muestra en tiempo real el estado del almacén, los contadores y
 - **Opción B:** JDK 17 o superior y Maven 3.6.3 o superior.
 - Puerto **8080** libre.
 
-## Instalación en Linux
+## Instalación
+
+### Linux
 
 Para la opción A, instala Docker con la [guía oficial de tu distribución](https://docs.docker.com/engine/install/). En Ubuntu también puedes usar:
 
@@ -46,12 +48,17 @@ sudo apt update
 sudo apt install -y docker.io docker-compose-v2
 ```
 
-Para la opción B, en Debian o Ubuntu:
+### Windows
 
-```bash
-sudo apt update
-sudo apt install -y openjdk-17-jdk maven
+Para la opción A, instala Docker Desktop, ábrelo y espera a que indique "Engine running":
+
+```powershell
+winget install --id Docker.DockerDesktop -e
 ```
+
+### JDK y Maven
+
+Para la opción B, sigue los pasos de Linux o Windows del [README de la APE 3](../README.md#instalación).
 
 ## Ejecución
 
@@ -59,23 +66,29 @@ Desde la carpeta `Unidad 1/APE3/Producto-Consumidor`, elige una opción y abre <
 
 ### Opción A: Docker Compose
 
+Linux:
+
 ```bash
 sudo docker compose up --build
 ```
 
-Para detenerlo, presiona `Ctrl+C` y ejecuta:
+Windows:
 
-```bash
-sudo docker compose down
+```powershell
+docker compose up --build
 ```
 
-El servicio tiene `restart: always`: si se inicia en segundo plano, seguirá activo hasta ejecutar `down`.
+Para detenerlo, presiona `Ctrl+C` y ejecuta `docker compose down` (en Linux, con `sudo`). El servicio tiene `restart: always`: si se inicia en segundo plano, seguirá activo hasta ejecutar `down`.
 
 ### Opción B: Maven
+
+El comando es el mismo en Linux y Windows:
 
 ```bash
 mvn spring-boot:run
 ```
+
+Para detenerlo, presiona `Ctrl+C`.
 
 ## Uso
 
@@ -95,11 +108,18 @@ mvn spring-boot:run
 
 Los valores fuera de rango devuelven **HTTP 400** con el motivo.
 
-Ejemplo:
+Ejemplo en Linux:
 
 ```bash
 curl -X POST "http://localhost:8080/api/fabrica/iniciar?productores=3&consumidores=2&piezas=10&retardo=500"
 curl http://localhost:8080/api/fabrica/estado
+```
+
+Ejemplo en Windows:
+
+```powershell
+Invoke-RestMethod -Method Post "http://localhost:8080/api/fabrica/iniciar?productores=3&consumidores=2&piezas=10&retardo=500"
+Invoke-RestMethod http://localhost:8080/api/fabrica/estado
 ```
 
 ## Documentación adicional
