@@ -243,7 +243,7 @@ Esta actividad es una guía de análisis colaborativo sobre arquitecturas de sis
 
 - **Ruta:** [`Unidad 2/APE9`](<Unidad 2/APE9/>)
 - **Instalación y ejecución:** [`README.md`](<Unidad 2/APE9/README.md>)
-- **Informe:** [`APE9_SistemasDistribuidos.docx`](<Unidad 2/APE9/APE9_SistemasDistribuidos.docx>)
+- **Informe:** [`APE9_SistemasDistribuidos.pdf`](<Unidad 2/APE9/APE9_SistemasDistribuidos.pdf>)
 - **Tecnologías:** Python 3.8 o superior, solo biblioteca estándar.
 
 **Qué hace:** simula nodos que compiten por una sección crítica y compara tres algoritmos: servidor centralizado, Ricart y Agrawala, y anillo de token. También incluye un experimento de inanición.

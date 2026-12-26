@@ -6,7 +6,7 @@
 
 La práctica consiste en ejecutar, analizar y modificar tres algoritmos clásicos de exclusión mutua distribuida. Compara cuántos mensajes usa cada uno, sus puntos únicos de falla y el riesgo de inanición.
 
-- **Informe:** [`APE9_SistemasDistribuidos.docx`](APE9_SistemasDistribuidos.docx)
+- **Informe:** [`APE9_SistemasDistribuidos.pdf`](APE9_SistemasDistribuidos.pdf) ([versión editable en Word](APE9_SistemasDistribuidos.docx))
 - **Código:** [`algoritmos_exclusion.py`](algoritmos_exclusion.py)
 
 ## Descripción
@@ -31,8 +31,11 @@ particiones ni pérdida del token.
 ## Requisitos
 
 - Python 3.8 o superior. Solo usa la biblioteca estándar, así que no hay que instalar paquetes con `pip`.
+- Git, para clonar el repositorio.
 
-## Instalación en Linux
+## Instalación
+
+### Linux
 
 En Debian o Ubuntu:
 
@@ -44,14 +47,41 @@ git clone https://github.com/Aree17/Sistemas-Distribuidos.git
 cd "Sistemas-Distribuidos/Unidad 2/APE9"
 ```
 
+### Windows
+
+En PowerShell:
+
+```powershell
+winget install --id Python.Python.3.13 -e
+winget install --id Git.Git -e
+```
+
+Cierra PowerShell, abre una ventana nueva y ejecuta:
+
+```powershell
+python --version
+git clone https://github.com/Aree17/Sistemas-Distribuidos.git
+cd "Sistemas-Distribuidos\Unidad 2\APE9"
+```
+
+También puedes instalarlos desde [python.org](https://www.python.org/downloads/), marcando **Add python.exe to PATH**, y [git-scm.com](https://git-scm.com/downloads).
+
 ## Ejecución
 
-Desde la carpeta `Unidad 2/APE9`:
+Desde la carpeta `Unidad 2/APE9`. Los ejemplos usan `python3`, el comando de Linux; **en Windows, escribe `python`**.
 
 ### Menú interactivo
 
+Linux:
+
 ```bash
 python3 algoritmos_exclusion.py
+```
+
+Windows:
+
+```powershell
+python algoritmos_exclusion.py
 ```
 
 Elegir una opción: `1` Centralizado, `2` Ricart y Agrawala, `3` Anillo de token,
@@ -110,3 +140,12 @@ Resultados con los valores predeterminados:
 | Experimento de inanición | 6, 6, 6 | 18 | 3 nodos × 6 vueltas |
 
 En el anillo, un nodo puede recibir el token y decidir no entrar, por eso el nodo 1 accede una sola vez. En el experimento, el nodo 0 no espera fuera de la SC y aun así todos acceden en cada vuelta, porque siempre entrega el token al siguiente.
+
+## Problemas frecuentes
+
+| Síntoma | Solución |
+|---|---|
+| Linux: `python3: command not found` | Instala Python con `sudo apt install -y python3`. |
+| Windows: no se reconoce `python` o se abre Microsoft Store | Instala Python y abre una ventana nueva. También puedes probar con `py` en lugar de `python`. |
+| Windows: las tildes se ven mal | Ejecuta `chcp 65001` antes del programa o usa Windows Terminal. |
+| `Se excedió el tiempo de la prueba` | Con muchos nodos o repeticiones, aumenta `--limite` o agrega `--rapido`. |
