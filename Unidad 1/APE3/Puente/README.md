@@ -1,3 +1,5 @@
+[← Volver a la APE 3](../README.md)
+
 # Simulador de Puente de Dirección Única
 
 ## Descripción
@@ -12,7 +14,7 @@ El sistema cuenta con un backend en **Spring Boot** que garantiza la seguridad d
 Al igual que el proyecto de estacionamiento, sigue una arquitectura **Cliente-Servidor**:
 
 ### 1. Backend (Spring Boot)
-Ubicación: `src/main/java/miproyecto/puente/`
+Ubicación: `src/main/java/`
 - **`controller/`**: Endpoints REST (`/iniciar`, `/estado`, `/limpiar`).
 - **`service/`**: El núcleo del proyecto. Contiene la lógica de exclusión mutua usando un objeto monitor (`synchronized`), métodos `wait()` y `notifyAll()`.
 - **`model/`**: Entidades del dominio (`Vehiculo`, `Direccion` (enum), `EventoLog`).
@@ -57,20 +59,48 @@ Ubicación: `src/frontend/`
 
 ---
 
-## Cómo ejecutar el proyecto
+## Instalación en Linux
 
-### Requisitos
-- Java 17 o superior.
-- Maven.
-- IDE (recomendado IntelliJ IDEA).
+Se necesita JDK 17 o superior y Maven 3.6.3 o superior. En Debian o Ubuntu:
 
-### Backend
-1. Abre la carpeta del proyecto en tu IDE.
-2. Recarga las dependencias de Maven (`pom.xml`).
-3. Ejecuta la clase `PuenteApplication.java`.
-4. **IMPORTANTE:** Este proyecto corre en el puerto **8082** por defecto para no chocar con el proyecto de estacionamiento. Verifica que en `application.properties` diga `server.port=8082`.
+```bash
+sudo apt update
+sudo apt install -y openjdk-17-jdk maven
+```
 
-### Frontend
-1. Abre el archivo `src/frontend/index.html` en tu navegador.
-2. Asegúrate de que en `app.js` la variable `API` apunte a `http://localhost:8082/api/puente`.
-3. Presiona **Iniciar Simulación** y observa cómo los autos se mueven en convoy, uno detrás del otro, cediendo el paso a la dirección contraria cuando corresponde.
+## Ejecución
+
+### 1. Iniciar el backend
+
+Desde `Unidad 1/APE3/Puente`:
+
+```bash
+mvn spring-boot:run -Dmaven.test.skip=true
+```
+
+La opción `-Dmaven.test.skip=true` es necesaria porque el proyecto incluye una prueba, pero el `pom.xml` no declara la dependencia de pruebas de Spring Boot.
+
+El servidor queda en `http://localhost:8082`. También se puede ejecutar la clase `PuenteApplication.java` desde un IDE.
+
+### 2. Abrir la interfaz
+
+En otra terminal, desde la misma carpeta:
+
+```bash
+xdg-open src/frontend/index.html
+```
+
+Pulsa **Iniciar simulación**. La dirección del backend está en la constante `API` de `src/frontend/app.js`.
+
+### 3. Probar sin la interfaz
+
+```bash
+curl -X POST http://localhost:8082/api/puente/iniciar \
+  -H "Content-Type: application/json" \
+  -d '{"vehiculosNorte": 5, "vehiculosSur": 5}'
+curl http://localhost:8082/api/puente/estado
+```
+
+Para detener el servidor, presiona `Ctrl+C`.
+
+El script `mvnw` incluido no funciona porque falta la carpeta `.mvn/wrapper`; usa `mvn`.

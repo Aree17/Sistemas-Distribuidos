@@ -1,3 +1,5 @@
+[← Volver a la APE 3](../README.md)
+
 # Fábrica de Ensamblaje — Productor-Consumidor
 
 ## Descripción
@@ -31,38 +33,49 @@ Una interfaz web muestra en tiempo real el estado del almacén, los contadores y
 
 ## Requisitos
 
-- **Opción A (recomendada):** Docker Desktop con Docker Compose.
-- **Opción B:** Java 17 o superior y Maven 3.8+.
+- **Opción A:** Docker con Docker Compose.
+- **Opción B:** JDK 17 o superior y Maven 3.6.3 o superior.
 - Puerto **8080** libre.
+
+## Instalación en Linux
+
+Para la opción A, instala Docker con la [guía oficial de tu distribución](https://docs.docker.com/engine/install/). En Ubuntu también puedes usar:
+
+```bash
+sudo apt update
+sudo apt install -y docker.io docker-compose-v2
+```
+
+Para la opción B, en Debian o Ubuntu:
+
+```bash
+sudo apt update
+sudo apt install -y openjdk-17-jdk maven
+```
 
 ## Ejecución
 
-### Opción A — Docker Compose
+Desde la carpeta `Unidad 1/APE3/Producto-Consumidor`, elige una opción y abre <http://localhost:8080>.
 
-Desde la carpeta `Unidad 1/APE3/Producto-Consumidor`:
+### Opción A: Docker Compose
 
-```powershell
-docker compose up --build
+```bash
+sudo docker compose up --build
 ```
 
-Abrir **http://localhost:8080** en el navegador.
+Para detenerlo, presiona `Ctrl+C` y ejecuta:
 
-Para detener: `Ctrl + C` y luego
-
-```powershell
-docker compose down
+```bash
+sudo docker compose down
 ```
 
-> El servicio tiene `restart: always`: si se levanta en segundo plano (`docker compose up -d --build`),
-> seguirá activo y se reiniciará con Docker hasta ejecutar `docker compose down`.
+El servicio tiene `restart: always`: si se inicia en segundo plano, seguirá activo hasta ejecutar `down`.
 
-### Opción B — Maven
+### Opción B: Maven
 
-```powershell
+```bash
 mvn spring-boot:run
 ```
-
-Abrir **http://localhost:8080**.
 
 ## Uso
 
@@ -82,11 +95,11 @@ Abrir **http://localhost:8080**.
 
 Los valores fuera de rango devuelven **HTTP 400** con el motivo.
 
-Ejemplo desde PowerShell:
+Ejemplo:
 
-```powershell
-Invoke-RestMethod -Method Post "http://localhost:8080/api/fabrica/iniciar?productores=3&consumidores=2&piezas=10&retardo=500"
-Invoke-RestMethod "http://localhost:8080/api/fabrica/estado"
+```bash
+curl -X POST "http://localhost:8080/api/fabrica/iniciar?productores=3&consumidores=2&piezas=10&retardo=500"
+curl http://localhost:8080/api/fabrica/estado
 ```
 
 ## Documentación adicional

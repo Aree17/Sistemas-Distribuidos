@@ -1,3 +1,5 @@
+[← Volver al portafolio](../../README.md)
+
 # APE4 — Procesamiento distribuido con IPC, sockets TCP y agente de IA
 
 ## Descripción
@@ -30,14 +32,29 @@ clientes, consulta a Ollama y los reparte entre dos servidores locales (puertos 
 ## Requisitos
 
 - Python 3.8 o superior en todas las computadoras.
-- Dependencias (solo en la computadora del servidor central / gateway):
+- `requests` y `python-dotenv` en la computadora del servidor central o del gateway. Los workers solo usan la biblioteca estándar.
+- Un servidor Open WebUI/Ollama es opcional: sin él, `main.py` envía todos los pedidos al worker 0 y `gateway.py` usa Round Robin.
+- Para usar varias computadoras, deben estar en la misma red.
 
-```powershell
+## Instalación en Linux
+
+En Debian o Ubuntu:
+
+```bash
+sudo apt update
+sudo apt install -y git python3 python3-venv
+git clone https://github.com/Aree17/Sistemas-Distribuidos.git
+cd "Sistemas-Distribuidos/Unidad 1/APE4"
+python3 -m venv .venv
+source .venv/bin/activate
 pip install requests python-dotenv
 ```
 
-- Acceso a un servidor Open WebUI/Ollama con el modelo configurado.
-- Todas las computadoras en la misma red y el puerto de los workers (7001) permitido en el firewall.
+Activa el entorno con `source .venv/bin/activate` en cada terminal nueva. Si un worker tiene activo el firewall `ufw`, permite su puerto:
+
+```bash
+sudo ufw allow 7001/tcp
+```
 
 ## Configuración
 
@@ -66,24 +83,32 @@ WORKERS = [
 ]
 ```
 
-Para obtener la IP de cada equipo: `ipconfig` (Windows) o `ip a` (Linux).
+Para obtener la IP de cada equipo, ejecuta `ip a`.
+
+Para probar todo en una sola computadora, cambia las direcciones con:
+
+```bash
+sed -i 's/("192.168.1.102", 7001)/("127.0.0.1", 7001)/; s/("192.168.1.112", 7001)/("127.0.0.1", 7002)/' main.py
+```
 
 ## Ejecución
 
 ### Paso 1 — Iniciar los workers (en cada computadora remota)
 
-```powershell
-python worker.py 7001
+```bash
+python3 worker.py 7001
 ```
 
 Cada worker muestra: `Nodo trabajador activo y escuchando en el puerto 7001...`
+
+En una sola computadora, abre dos terminales y ejecuta `python3 worker.py 7001` en una y `python3 worker.py 7002` en la otra.
 
 ### Paso 2 — Iniciar el servidor central
 
 En la computadora principal, dentro de `Unidad 1/APE4`:
 
-```powershell
-python main.py
+```bash
+python3 main.py
 ```
 
 Salida esperada:
@@ -99,13 +124,19 @@ En cada worker aparece el JSON del pedido recibido. Detener con `Ctrl + C`.
 
 En una misma computadora, en terminales separadas:
 
-```powershell
-python worker.py 7001
-python worker.py 7002
-python gateway.py
+```bash
+python3 worker.py 7001
+python3 worker.py 7002
+python3 gateway.py
 ```
 
-Luego enviar datos por TCP al puerto **6000** desde un cliente; el gateway los reenvía a 7001 o 7002.
+Desde otra terminal, envía un pedido de prueba al puerto **6000**:
+
+```bash
+python3 -c "import socket,json; s=socket.create_connection(('127.0.0.1',6000)); s.send(json.dumps({'id_pedido':1,'peticion':'prueba'}).encode()); s.close()"
+```
+
+El gateway lo reenvía a 7001 o 7002.
 
 ## Problemas frecuentes
 

@@ -1,4 +1,106 @@
 # Monitoreo de flota con MQTT, RabbitMQ y Spring Boot
+[← Volver al portafolio](../../README.md)
+
+## En qué se basa la práctica
+
+Los sensores simulados publican GPS, temperatura y combustible por MQTT. Un puente en Python envía el GPS y las alertas a RabbitMQ, y una aplicación Spring Boot los consume. De forma independiente, un suscriptor puede guardar la telemetría en SQLite.
+
+- [Guía para Linux en una sola computadora](#guía-para-linux)
+- [Guía detallada para Windows y varias computadoras](#guía-para-windows)
+
+## Guía para Linux
+
+### Requisitos
+
+- Docker con Docker Compose, según la [guía oficial de tu distribución](https://docs.docker.com/engine/install/). En Ubuntu también puedes instalar `docker.io` y `docker-compose-v2` con `apt`.
+- JDK 17 o superior y Python 3.
+- Puertos 1883, 5672, 8080, 9001 y 15672 libres. La APE 5 usa los mismos brokers, así que no se pueden ejecutar a la vez.
+
+### Instalación
+
+En Debian o Ubuntu:
+
+```bash
+sudo apt update
+sudo apt install -y git openjdk-17-jdk python3 python3-venv
+git clone https://github.com/Aree17/Sistemas-Distribuidos.git
+cd "Sistemas-Distribuidos/Unidad 1/APE6"
+python3 -m venv .venv
+source .venv/bin/activate
+pip install "paho-mqtt==2.2.0" pika
+```
+
+Si tu distribución no ofrece `openjdk-17-jdk`, instala `openjdk-21-jdk`. No hace falta cambiar direcciones ni credenciales: el código usa `localhost` y el usuario predeterminado `guest`, que la imagen Docker de RabbitMQ acepta.
+
+### Ejecución
+
+Abre una terminal por componente en `Unidad 1/APE6` y respeta el orden.
+
+**1. Brokers**
+
+```bash
+sudo docker compose up -d
+sudo docker compose exec rabbitmq rabbitmq-diagnostics -q ping
+```
+
+Si el diagnóstico falla, espera unos segundos y repítelo.
+
+**2. Spring Boot**
+
+```bash
+cd fleet-monitor
+cp mvnw.txt mvnw
+chmod +x mvnw
+./mvnw spring-boot:run
+```
+
+La primera ejecución descarga Maven y las dependencias.
+
+**3. Puente**
+
+```bash
+source .venv/bin/activate
+python3 mqtt_rabbitmq_bridge.py
+```
+
+**4. Suscriptor SQLite (opcional)**
+
+```bash
+source .venv/bin/activate
+python3 mqtt_subscriber.py
+```
+
+**5. Sensores**
+
+```bash
+source .venv/bin/activate
+python3 sensor_simulador.py
+```
+
+Paho puede mostrar un aviso de obsolescencia sobre los callbacks, porque los scripts usan la versión 1 de esa API.
+
+### Comprobación
+
+```bash
+curl http://localhost:8080/api/fleet/status
+curl http://localhost:8080/api/fleet/vehicle/VH-001/telemetria
+sudo docker compose exec mosquitto mosquitto_sub -t 'flota/#' -v
+```
+
+- En la terminal de Spring Boot aparecen los mensajes GPS y las alertas.
+- La consola de RabbitMQ está en <http://localhost:15672>, con usuario y contraseña `guest`.
+- La API responde con datos de ejemplo; no consulta la telemetría recibida.
+
+### Detener
+
+Presiona `Ctrl+C` en sensores, suscriptor, puente y Spring Boot, en ese orden. Después:
+
+```bash
+sudo docker compose down
+```
+
+## Guía para Windows
+
 Guía de instalación y ejecución en Windows con PowerShell. Una computadora funciona como servidor; las demás se conectan a su IP dentro de la misma red. También puede probarse todo en una sola computadora.
 
 > Estas instrucciones se basan en la documentación y el diagnóstico de la copia revisada, no en una ejecución completa del repositorio. Permiten preparar y comprobar los componentes existentes; no garantizan resolver errores de código que aparezcan al ejecutarlos. La API actual devuelve datos de ejemplo y Spring no almacena GPS en una base de datos. Cambiar IP e instalar dependencias no implementa esas funcionalidades.
@@ -154,7 +256,7 @@ docker compose exec rabbitmq rabbitmq-diagnostics -q ping
 Esperar hasta que el diagnóstico responda correctamente. Si se usa Mosquitto Docker, revisar también `docker compose logs --tail 50 mosquitto`. La advertencia de Compose sobre `version` obsoleta no equivale a un fallo de arranque.
 
 ## 7. Crear el usuario RabbitMQ y configurar las aplicaciones
-No usar `guest` para conexiones remotas: está restringido a conexiones locales del broker. Incluso el acceso desde el host a un contenedor puede no considerarse local para esa restricción.
+No usar `guest` para conexiones remotas, porque su contraseña es pública. RabbitMQ lo restringe de forma predeterminada a conexiones locales, aunque la imagen Docker oficial desactiva esa restricción.
 
 En el servidor crear una cuenta de laboratorio. El primer comando solicita la contraseña de forma interactiva; usar una contraseña propia y conservarla fuera del repositorio:
 
