@@ -15,6 +15,7 @@ La idea de este README es que puedas **encontrar la práctica, instalar lo neces
 - [Requisitos por tecnología](#requisitos-por-tecnología)
 - [Unidad 1](#unidad-1)
   - [APE 1 — Análisis de arquitecturas](#ape-1--análisis-de-arquitecturas)
+  - [APE 2 — Comunicación cliente-servidor con archivos](#ape-2--comunicación-cliente-servidor-con-archivos)
   - [APE 3 — Sincronización de procesos](#ape-3--sincronización-de-procesos)
   - [APE 4 — Gateway distribuido con agente de IA](#ape-4--gateway-distribuido-con-agente-de-ia)
   - [APE 5 — Mensajería MQTT, RabbitMQ y SQLite](#ape-5--mensajería-mqtt-rabbitmq-y-sqlite)
@@ -77,6 +78,7 @@ No necesitas tener todo instalado para todas las prácticas. La siguiente tabla 
 | Unidad | Práctica | Ruta | Contenido principal | Estado |
 |---|---|---|---|---|
 | 1 | APE 1 | [`Unidad 1/APE 1`](<Unidad 1/APE 1/>) | Guía en PDF, sin código | Solo documento |
+| 1 | APE 2 | [`Unidad 1/APE2`](<Unidad 1/APE2/>) | Python, cliente y servidor con archivos de texto | Funcional |
 | 1 | APE 3 — Estacionamiento | [`Unidad 1/APE3/Estacionamiento`](<Unidad 1/APE3/Estacionamiento/>) | Spring Boot + frontend web | Funcional |
 | 1 | APE 3 — Producto-Consumidor | [`Unidad 1/APE3/Producto-Consumidor`](<Unidad 1/APE3/Producto-Consumidor/>) | Spring Boot + Docker | Funcional |
 | 1 | APE 3 — Puente | [`Unidad 1/APE3/Puente`](<Unidad 1/APE3/Puente/>) | Spring Boot + frontend web | Funcional |
@@ -94,6 +96,7 @@ Sistemas-Distribuidos/
 ├── README.md
 ├── Unidad 1/
 │   ├── APE 1/                  → PDF de la guía
+│   ├── APE2/                   → cliente y servidor comunicados por archivos
 │   ├── APE3/
 │   │   ├── Estacionamiento/    → semáforos, Spring Boot, puerto 8080
 │   │   ├── Producto-Consumidor/→ fábrica, Spring Boot, puerto 8080
@@ -116,7 +119,7 @@ Sistemas-Distribuidos/
 | **Git** | Todo el repositorio | Cualquier versión reciente | `git --version` |
 | **JDK** | APE3, APE6, APE10 | Java 17 o superior; APE6 recomienda 21 | `java -version` y `javac -version` |
 | **Maven** | APE3 y APE6 | 3.9 o superior | `mvn -version` |
-| **Python** | APE4, APE5, APE6, APE9 | 3.10 o superior | `python --version` o `python3 --version` |
+| **Python** | APE2, APE4, APE5, APE6, APE9 | 3.10 o superior | `python --version` o `python3 --version` |
 | **Docker Desktop** | APE3 Producto-Consumidor, APE5, APE6, APE11 | Última estable | `docker --version` y `docker compose version` |
 | **Navegador web** | Interfaces de APE3 y APE6 | Chrome, Firefox, Edge, etc. | Abrir una página |
 | **PowerShell** | APE11 | Windows PowerShell 5.1 o PowerShell 7 | `$PSVersionTable.PSVersion` |
@@ -171,6 +174,17 @@ Para salir del entorno virtual usa `deactivate`.
 - **Archivo:** [`U1_Practica1.pdf`](<Unidad 1/APE 1/U1_Practica1.pdf>)
 
 Esta actividad es una guía de análisis colaborativo sobre arquitecturas de sistemas distribuidos. **No contiene código ejecutable.** Solo abre el PDF con tu visor de PDF o con el navegador.
+
+---
+
+## APE 2 — Comunicación cliente-servidor con archivos
+
+- **Ruta:** [`Unidad 1/APE2`](<Unidad 1/APE2/>)
+- **Documentación:** [`README.md`](<Unidad 1/APE2/README.md>)
+- **Informe:** [`U1_APE2_Informe.pdf`](<Unidad 1/APE2/U1_APE2_Informe.pdf>)
+- **Tecnologías:** Python 3.8 o superior, sin dependencias externas.
+
+**Qué hace:** un cliente y un servidor independientes se comunican por medio de dos archivos de texto. El servidor convierte cada mensaje a mayúsculas y el cliente muestra la respuesta. La instalación y ejecución en Linux están en el README de la práctica.
 
 ---
 
@@ -909,12 +923,13 @@ En la salida, `EMITTER` muestra los votos que envía cada nodo, `equivocation=` 
 ### Orden sugerido para aprender
 
 1. **APE 1:** entender los conceptos y arquitecturas.
-2. **APE 3:** practicar concurrencia, semáforos y exclusión mutua con Java.
-3. **APE 9:** comparar algoritmos de exclusión mutua distribuida en Python.
-4. **APE 10:** aplicar elección de coordinador con el algoritmo Bully.
-5. **APE 4:** comunicar procesos con sockets y workers.
-6. **APE 5 y APE 6:** integrar mensajería MQTT, RabbitMQ, Docker y Spring Boot.
-7. **APE 11:** simular consenso con fallas bizantinas sobre un clúster de contenedores.
+2. **APE 2:** comunicar un cliente y un servidor desacoplados.
+3. **APE 3:** practicar concurrencia, semáforos y exclusión mutua con Java.
+4. **APE 9:** comparar algoritmos de exclusión mutua distribuida en Python.
+5. **APE 10:** aplicar elección de coordinador con el algoritmo Bully.
+6. **APE 4:** comunicar procesos con sockets y workers.
+7. **APE 5 y APE 6:** integrar mensajería MQTT, RabbitMQ, Docker y Spring Boot.
+8. **APE 11:** simular consenso con fallas bizantinas sobre un clúster de contenedores.
 
 ---
 
