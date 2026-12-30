@@ -2,185 +2,211 @@
 
 [← Volver al portafolio](../../README.md)
 
-## En qué se basa la práctica
+## Descripción
 
-Sistema distribuido en Python que procesa una ráfaga de pedidos simultáneos:
+Sistema distribuido en Python que procesa una ráfaga de pedidos simultáneos mediante procesos IPC, consulta opcionalmente a un agente de IA y reparte los pedidos entre workers TCP.
 
-1. Un **servidor central** (`main.py`) ejecuta tres procesos comunicados por colas IPC
-   (`multiprocessing.Queue`):
-   - **Productor:** genera 5 pedidos de prueba (con distinta carga y distancia).
-   - **Procesador:** valida cada pedido y lo marca como `VALIDADO`.
-   - **Gateway TCP:** consulta a un **agente de IA** y envía el pedido por socket al worker elegido.
-2. El **agente de IA** (`agente_ia.py`) pide a un modelo de lenguaje (servido con Ollama a través de
-   Open WebUI) que clasifique el pedido como **CRITICO** o **NORMAL**:
-   CRITICO → worker de índice 0, NORMAL → worker de índice 1. Si la IA falla, se usa el worker 0.
-3. Los **workers** (`worker.py`) son nodos remotos que escuchan por TCP y muestran los pedidos recibidos.
-
-`gateway.py` es una variante independiente: un gateway TCP en el puerto 6000 que recibe datos de
-clientes, consulta a Ollama y los reparte entre dos servidores locales (puertos 7001 y 7002), con
-**Round Robin** como respaldo si la IA no responde.
+- **`main.py`**: servidor central con tres procesos comunicados por `multiprocessing.Queue`:
+  - **Productor:** genera 5 pedidos de prueba con carga y distancia.
+  - **Procesador:** valida cada pedido y lo marca como `VALIDADO`.
+  - **Gateway TCP:** consulta al agente de IA y envía el pedido por socket al worker elegido.
+- **`agente_ia.py`**: consulta un modelo en Ollama a través de Open WebUI. Si la respuesta contiene `CRITICO`, el pedido va al worker de índice `0` (puerto `7001`); si contiene `NORMAL`, va al índice `1` (puerto `7002`). Si la consulta falla, `main.py` asigna el pedido al worker `0`.
+- **`worker.py`**: nodo trabajador TCP que escucha en el puerto indicado e imprime los pedidos recibidos.
+- **`gateway.py`**: variante independiente. Escucha en el puerto `6000`, consulta a Ollama en `OLLAMA_API_URL` y envía cada pedido al worker `7001` o `7002`. Si la IA no está disponible, reparte los pedidos en modalidad **round-robin**.
 
 ## Estructura
 
-| Archivo | Función |
-|---|---|
-| `main.py` | Servidor central: productor, procesador y gateway TCP (procesos + colas IPC). |
-| `agente_ia.py` | Cliente del modelo de IA (API compatible con OpenAI de Open WebUI). |
-| `worker.py` | Nodo trabajador TCP; puerto por argumento (por defecto 7001). |
-| `gateway.py` | Gateway TCP alternativo con IA + Round Robin. |
+```text
+APE4/
+├── README.md
+├── requirements.txt
+├── .env.example
+├── agente_ia.py
+├── main.py
+├── gateway.py
+└── worker.py
+```
 
 ## Requisitos
 
-- Python 3.8 o superior en todas las computadoras.
-- `requests` y `python-dotenv` en la computadora del servidor central o del gateway. Los workers solo usan la biblioteca estándar.
-- Un servidor Open WebUI/Ollama es opcional: sin él, `main.py` envía todos los pedidos al worker 0 y `gateway.py` usa Round Robin.
-- Para usar varias computadoras, deben estar en la misma red.
+- Python 3.10 o superior con `venv` y `pip`.
+- Dependencias de Python: `requests` y `python-dotenv` (incluidas en `requirements.txt`).
+- Git.
+- Opcional: Ollama con un modelo instalado y Open WebUI para clasificación con IA.
+- Puertos locales `7001` y `7002` para los workers; el puerto `6000` para la variante `gateway.py`.
 
 ## Instalación
 
-### Linux
-
-En Debian o Ubuntu:
+### Linux Mint
 
 ```bash
 sudo apt update
-sudo apt install -y git python3 python3-venv
+sudo apt install -y git python3 python3-venv python3-pip
 git clone https://github.com/Aree17/Sistemas-Distribuidos.git
 cd "Sistemas-Distribuidos/Unidad 1/APE4"
 python3 -m venv .venv
 source .venv/bin/activate
-pip install requests python-dotenv
+pip install -r requirements.txt
 ```
 
-Activa el entorno con `source .venv/bin/activate` en cada terminal nueva.
+Para cada terminal nueva de esta práctica activa el entorno con `source .venv/bin/activate`.
 
-### Windows
-
-En PowerShell:
+### Windows PowerShell
 
 ```powershell
-winget install --id Python.Python.3.13 -e
-winget install --id Git.Git -e
-```
-
-Cierra PowerShell, abre una ventana nueva y ejecuta:
-
-```powershell
+winget install --id Git.Git -e --source winget
+winget install --id Python.Python.3.13 -e --source winget
 git clone https://github.com/Aree17/Sistemas-Distribuidos.git
-cd "Sistemas-Distribuidos/Unidad 1/APE4"
+cd "Sistemas-Distribuidos\Unidad 1\APE4"
 python -m venv .venv
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-.venv/Scripts/Activate.ps1
-pip install requests python-dotenv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
 ```
 
-En cada terminal nueva, repite las líneas de `Set-ExecutionPolicy` y `Activate.ps1`. El permiso solo dura mientras la ventana está abierta.
+En cada terminal nueva repite `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` y `.\.venv\Scripts\Activate.ps1`.
 
-## Configuración
+## Configuración opcional de IA
 
-### 1. Variables de entorno de la IA
+Los scripts funcionan sin archivo `.env`: si no hay un servicio de IA disponible, se aplica el respaldo descrito en la descripción.
 
-Crear un archivo `.env` en `Unidad 1/APE4/` (no se versiona) con:
+Para conectar Ollama/Open WebUI:
 
-```env
-OLLAMA_API_URL=http://<servidor-open-webui>/api/chat/completions
-OPEN_WEBUI_API_KEY=<tu-api-key>
-OLLAMA_MODEL=qwen3-coder:30b
+Linux Mint:
+
+```bash
+cp .env.example .env
 ```
 
-- `agente_ia.py` usa `OLLAMA_API_URL`, `OPEN_WEBUI_API_KEY` y `OLLAMA_MODEL`.
-- `gateway.py` usa `OLLAMA_API_URL` (endpoint de generación de Ollama) y `OLLAMA_MODEL`.
+Windows PowerShell:
 
-### 2. Direcciones de los workers
+```powershell
+Copy-Item .env.example .env
+```
 
-De forma predeterminada, `main.py` envía los pedidos a dos workers en la misma computadora (puertos 7001 y 7002), por lo que no hay que cambiar nada para una prueba local.
+Edita `.env` con tu editor y ajusta los valores:
 
-Para usar varias computadoras:
+| Variable | Uso | Ejemplo |
+|---|---|---|
+| `OPEN_WEBUI_URL` | Endpoint de chat completions para `agente_ia.py`. | `http://localhost:3000/api/chat/completions` |
+| `OPEN_WEBUI_API_KEY` | Clave de acceso de Open WebUI. | Tu clave local |
+| `OLLAMA_API_URL` | Endpoint de generación para `gateway.py`. | `http://localhost:11434/api/generate` |
+| `OLLAMA_MODEL` | Modelo disponible en tu instalación. | `qwen3-coder:30b` |
 
-1. En cada computadora que ejecute un worker, obtén su IP:
+No versiones el archivo `.env`; el repositorio solo conserva `.env.example`.
 
-   - Linux: `hostname -I`
-   - Windows: `ipconfig` (dirección IPv4)
+## Ejecución — servidor central con `main.py`
 
-   Si aparecen varias, usa la de la red Wi-Fi o Ethernet que comparten los equipos.
+Abre tres terminales en `Unidad 1/APE4` y activa el entorno virtual en cada una.
 
-2. En la computadora principal, escribe esas IP en la lista `WORKERS` de `main.py`:
+### Linux Mint
 
-   ```python
-   WORKERS = [
-       ("IP_DEL_WORKER_0", 7001),  # Worker 0: pedidos críticos
-       ("IP_DEL_WORKER_1", 7001),  # Worker 1: pedidos normales
-   ]
-   ```
-
-3. Comprueba la conexión con `ping IP_DEL_WORKER_0`.
-4. Si el firewall del worker bloquea el puerto, permítelo:
-   - Linux: `sudo ufw allow 7001/tcp`
-   - Windows, en PowerShell como administrador: `New-NetFirewallRule -DisplayName 'APE4 worker' -Direction Inbound -Action Allow -Protocol TCP -LocalPort 7001 -Profile Private`
-
-La lista debe tener al menos dos entradas. No subas al repositorio las IP de tus equipos.
-
-## Ejecución
-
-Los ejemplos usan `python3`, el comando de Linux; **en Windows, escribe `python`**. Todo se ejecuta con el entorno virtual activado, desde `Unidad 1/APE4`.
-
-### Paso 1 — Iniciar los workers
-
-**En una sola computadora**, abre dos terminales. En la primera:
+Terminal 1 — worker crítico:
 
 ```bash
 python3 worker.py 7001
 ```
 
-En la segunda:
+Terminal 2 — worker normal:
 
 ```bash
 python3 worker.py 7002
 ```
 
-**En varias computadoras**, ejecuta `python3 worker.py 7001` en cada una.
-
-Cada worker muestra: `Nodo trabajador activo y escuchando en el puerto 7001...`
-
-### Paso 2 — Iniciar el servidor central
-
-En la computadora principal, dentro de `Unidad 1/APE4`:
+Terminal 3 — servidor central:
 
 ```bash
 python3 main.py
 ```
 
-Salida esperada:
+### Windows PowerShell
 
-- `[PRODUCTOR IPC] Pedido #N colocado en la cola interna.`
-- `[PROCESADOR IPC] Validando pedido ID: N`
-- `[GATEWAY] Consultando a la IA ...` y la respuesta breve del modelo (CRITICO/NORMAL)
-- `[GATEWAY TCP] Paquete #N enrutado con éxito al Worker en <ip>:<puerto>`
+Terminal 1:
 
-En cada worker aparece el JSON del pedido recibido. Detener con `Ctrl + C`.
+```powershell
+python worker.py 7001
+```
 
-### Variante — gateway con Round Robin
+Terminal 2:
 
-En una misma computadora, en terminales separadas:
+```powershell
+python worker.py 7002
+```
+
+Terminal 3:
+
+```powershell
+python main.py
+```
+
+### Verificación
+
+1. La Terminal 1 muestra `[WORKER] Nodo trabajador activo y escuchando en el puerto 7001.` y la Terminal 2 muestra el mensaje equivalente para el puerto `7002`.
+2. La Terminal 3 muestra los mensajes `SERVIDOR CENTRAL ACTIVO`, la validación de los 5 pedidos y el enrutamiento de cada uno.
+3. Cada pedido aparece impreso en el worker que lo recibió. Con la IA configurada, los pedidos `CRITICO` se dirigen al worker `7001` y los `NORMAL` al `7002`. Sin IA, los 5 pedidos se envían al worker `7001` como respaldo.
+4. Pulsa `Ctrl+C` en la Terminal 3 para finalizar el servidor central y en las Terminales 1 y 2 para cerrar los workers.
+
+## Ejecución — variante `gateway.py`
+
+La variante `gateway.py` usa los mismos workers. Deja los workers de las Terminales 1 y 2 en ejecución y abre dos terminales nuevas.
+
+Linux Mint — Terminal 3, inicia el gateway:
 
 ```bash
-python3 worker.py 7001
-python3 worker.py 7002
 python3 gateway.py
 ```
 
-Desde otra terminal, envía un pedido de prueba al puerto **6000**:
+Windows PowerShell — Terminal 3:
 
-```bash
-python3 -c "import socket,json; s=socket.create_connection(('127.0.0.1',6000)); s.send(json.dumps({'id_pedido':1,'peticion':'prueba'}).encode()); s.close()"
+```powershell
+python gateway.py
 ```
 
-El gateway lo reenvía a 7001 o 7002.
+Linux Mint — Terminal 4, envía un pedido JSON por TCP:
 
-## Problemas frecuentes
+```bash
+python3 -c 'import socket; s=socket.create_connection(("127.0.0.1",6000)); s.sendall(b"{\"id_pedido\":101,\"peticion\":\"Consulta de estado\",\"carga_nodo\":\"normal\"}"); s.close()'
+```
 
-| Síntoma | Causa / solución |
-|---|---|
-| `[ERROR TCP] No se pudo conectar con el worker remoto` | El worker no está activo, la IP es incorrecta o el firewall bloquea el puerto 7001. |
-| `[AGENTE IA] Error al conectar con Open WebUI` | Revisar `.env`, la URL y la API key. Los pedidos se envían igualmente al worker 0. |
-| `ModuleNotFoundError: dotenv` | Ejecutar `pip install requests python-dotenv`. |
+Windows PowerShell — Terminal 4:
+
+```powershell
+$cliente = [System.Net.Sockets.TcpClient]::new("127.0.0.1", 6000)
+$flujo = $cliente.GetStream()
+$datos = [System.Text.Encoding]::UTF8.GetBytes('{"id_pedido":101,"peticion":"Consulta de estado","carga_nodo":"normal"}')
+$flujo.Write($datos, 0, $datos.Length)
+$cliente.Close()
+```
+
+### Verificación de `gateway.py`
+
+1. La Terminal 3 muestra `[GATEWAY] activo y conectado al entorno seguro...` y la línea `[GATEWAY] Enviado a ('127.0.0.1', 7001)` o `7002` según la decisión de la IA.
+2. Sin IA configurada, el primer pedido se envía al worker `7001`; si envías un segundo pedido, se envía al worker `7002` y alterna en los siguientes.
+3. El worker correspondiente imprime el JSON recibido con `id_pedido: 101`.
+4. Pulsa `Ctrl+C` en la Terminal 3 para detener el gateway y en las Terminales 1 y 2 para detener los workers.
+
+## Uso entre computadoras
+
+1. Sustituye `127.0.0.1` en la lista `WORKERS` de `main.py` o en `servidores` de `gateway.py` por la IP de cada computadora.
+2. Ejecuta en cada equipo remoto el worker con el puerto acordado:
+
+```bash
+python3 worker.py 7001
+```
+
+3. Verifica desde la computadora del servidor que los puertos estén accesibles y permite las conexiones entrantes en el firewall de los equipos que ejecutan los workers:
+
+Linux Mint:
+
+```bash
+sudo ufw allow 7001/tcp
+sudo ufw allow 7002/tcp
+```
+
+Windows PowerShell (como administrador):
+
+```powershell
+New-NetFirewallRule -DisplayName "APE4 Workers TCP" -Direction Inbound -Action Allow -Protocol TCP -LocalPort 7001,7002 -Profile Private
+```
+
+No publiques direcciones IP privadas ni claves en el repositorio.

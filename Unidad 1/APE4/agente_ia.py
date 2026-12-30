@@ -5,7 +5,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-OLLAMA_API_URL = os.getenv("OLLAMA_API_URL")
+OLLAMA_API_URL = os.getenv("OPEN_WEBUI_URL") or os.getenv("OLLAMA_API_URL")
 API_KEY = os.getenv("OPEN_WEBUI_API_KEY")
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen3-coder:30b")
 
