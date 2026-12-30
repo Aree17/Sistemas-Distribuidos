@@ -1,13 +1,14 @@
 import json
+import os
 import sqlite3
-from datetime import datetime
 import paho.mqtt.client as mqtt
 
-BROKER = "localhost"
-PUERTO = 1883
+BROKER = os.getenv("MQTT_HOST", "localhost")
+PUERTO = int(os.getenv("MQTT_PORT", "1883"))
+DB_NAME = os.getenv("TELEMETRIA_DB", "telemetria.db")
 
 def inicializar_base_datos():
-    conexion = sqlite3.connect("telemetria.db")
+    conexion = sqlite3.connect(DB_NAME)
     cursor = conexion.cursor()
     
     cursor.execute("""
@@ -45,6 +46,13 @@ def inicializar_base_datos():
     conexion.close()
     print("Base de datos inicializada.")
 
+def on_connect(client, userdata, flags, reason_code, properties):
+    print(f"Suscriptor conectado al broker MQTT ({reason_code})")
+    client.subscribe("flota/+/gps")
+    client.subscribe("flota/+/temperatura")
+    client.subscribe("flota/+/combustible")
+    print("Suscripción exitosa a los topics de la flota.")
+
 def al_recibir_mensaje(client, userdata, mensaje):
     topic = mensaje.topic
     try:
@@ -52,7 +60,7 @@ def al_recibir_mensaje(client, userdata, mensaje):
     except json.JSONDecodeError:
         return
 
-    conexion = sqlite3.connect("telemetria.db")
+    conexion = sqlite3.connect(DB_NAME)
     cursor = conexion.cursor()
 
     if "/gps" in topic:
@@ -84,15 +92,10 @@ def al_recibir_mensaje(client, userdata, mensaje):
 
 def principal():
     inicializar_base_datos()
-    client = mqtt.Client()
+    client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
+    client.on_connect = on_connect
     client.on_message = al_recibir_mensaje
     client.connect(BROKER, PUERTO)
-    
-    client.subscribe("flota/+/gps")
-    client.subscribe("flota/+/temperatura")
-    client.subscribe("flota/+/combustible")
-    
-    print("Suscriptor activo. Escuchando topics flota/+/...")
     client.loop_forever()
 
 if __name__ == "__main__":

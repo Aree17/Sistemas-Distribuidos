@@ -1,10 +1,11 @@
 import json
+import os
 import paho.mqtt.client as mqtt
 import pika
 
-MQTT_BROKER = "localhost"
-MQTT_PORT = 1883
-RABBITMQ_HOST = "localhost"
+MQTT_BROKER = os.getenv("MQTT_HOST", "localhost")
+MQTT_PORT = int(os.getenv("MQTT_PORT", "1883"))
+RABBITMQ_HOST = os.getenv("RABBITMQ_HOST", "localhost")
 
 def configurar_rabbitmq():
     conexion = pika.BlockingConnection(pika.ConnectionParameters(host=RABBITMQ_HOST))
@@ -63,7 +64,10 @@ def al_recibir_mensaje_mqtt(client, userdata, mensaje):
 def principal():
     conexion_rabbit, canal_rabbit = configurar_rabbitmq()
     
-    client = mqtt.Client(userdata={"rabbitmq_channel": canal_rabbit})
+    client = mqtt.Client(
+        mqtt.CallbackAPIVersion.VERSION2,
+        userdata={"rabbitmq_channel": canal_rabbit}
+    )
     client.on_message = al_recibir_mensaje_mqtt
     
     client.connect(MQTT_BROKER, MQTT_PORT)

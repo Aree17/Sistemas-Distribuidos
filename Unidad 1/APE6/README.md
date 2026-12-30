@@ -2,9 +2,9 @@
 
 [← Volver al portafolio](../../README.md)
 
-## En qué se basa la práctica
+## Descripción
 
-Los sensores simulados publican GPS, temperatura y combustible por MQTT. Un puente en Python envía el GPS y las alertas a RabbitMQ, y una aplicación Spring Boot los consume. De forma independiente, un suscriptor puede guardar la telemetría en SQLite.
+Los sensores simulados publican GPS, temperatura y combustible por MQTT. Un puente en Python envía el GPS y las alertas a RabbitMQ, una aplicación Spring Boot los consume y expone una API REST; de forma independiente, un suscriptor puede guardar toda la telemetría en SQLite.
 
 ```text
 sensor_simulador.py ──MQTT──► Mosquitto ──► mqtt_rabbitmq_bridge.py ──AMQP──► RabbitMQ ──► fleet-monitor (Spring Boot)
@@ -12,128 +12,135 @@ sensor_simulador.py ──MQTT──► Mosquitto ──► mqtt_rabbitmq_bridge
                                   └──► mqtt_subscriber.py ──► telemetria.db (SQLite)
 ```
 
+- `fleet-monitor` escucha las colas `cola.gps.telemetria`, `cola.alertas.temperatura` y `cola.combustible.nivel`.
+- El GPS recibido se almacena en memoria y se consulta por la API REST. Las alertas recibidas incrementan el contador `activeAlerts` y se reenvían a `cola.notificaciones`, que registra su recepción en el log.
+- El estado en memoria se reinicia cuando se reinicia la aplicación Spring Boot.
+
 ## Estructura
+
+```text
+APE6/
+├── README.md
+├── requirements.txt
+├── docker-compose.yml
+├── mosquitto/
+│   └── config/mosquitto.conf
+├── sensor_simulador.py
+├── mqtt_rabbitmq_bridge.py
+├── mqtt_subscriber.py
+└── fleet-monitor/
+    ├── mvnw.txt
+    ├── mvnw.cmd
+    ├── pom.xml
+    └── src/
+```
 
 | Archivo | Función |
 |---|---|
 | `docker-compose.yml` | Inicia Mosquitto y RabbitMQ. |
 | `mosquitto/config/mosquitto.conf` | Configuración del broker MQTT. |
 | `sensor_simulador.py` | Publica cada 5 s los datos de `VH-001`, `VH-002` y `VH-003`. |
-| `mqtt_rabbitmq_bridge.py` | Pasa los mensajes de MQTT a RabbitMQ. |
-| `mqtt_subscriber.py` | Guarda la telemetría en SQLite (opcional). |
-| `fleet-monitor/` | Aplicación Spring Boot: consumidores y API REST. |
-
-| Puerto | Uso |
-|---|---|
-| 1883 | MQTT |
-| 5672 | RabbitMQ (AMQP) |
-| 15672 | Consola web de RabbitMQ |
-| 8080 | API REST |
-| 9001 | Publicado por Docker, sin uso |
+| `mqtt_rabbitmq_bridge.py` | Pasa los mensajes MQTT a las colas de RabbitMQ. |
+| `mqtt_subscriber.py` | Guarda toda la telemetría en SQLite (componente opcional). |
+| `fleet-monitor/` | Aplicación Spring Boot con consumidores, almacén en memoria y API REST. |
 
 ## Requisitos
 
-- Docker con Docker Compose.
-- JDK 17 o superior. No hace falta instalar Maven, porque el proyecto incluye su propio lanzador.
-- Python 3.8 o superior, con `paho-mqtt` 2.2.0 y `pika`.
-- Los puertos de la tabla libres. La APE 5 usa los mismos brokers, así que no se pueden ejecutar a la vez.
+- Docker Engine con Docker Compose v2.
+- JDK 17 o superior. El proyecto incluye el lanzador Maven (`mvnw.txt` en Linux y `mvnw.cmd` en Windows).
+- Python 3.10 o superior con `venv` y `pip`.
+- Dependencias de Python: `paho-mqtt==2.2.0` y `pika==1.3.2` (incluidas en `requirements.txt`).
+- Git.
+- Puertos `1883`, `9001`, `5672`, `15672` y `8080` libres. La APE 5 usa los mismos brokers y puertos; ejecuta una de las dos prácticas a la vez.
 
 ## Instalación
 
-### Linux
-
-Instala Docker con la [guía oficial de tu distribución](https://docs.docker.com/engine/install/). En Ubuntu también puedes usar:
+### Linux Mint
 
 ```bash
 sudo apt update
-sudo apt install -y docker.io docker-compose-v2
-```
-
-Luego, en Debian o Ubuntu:
-
-```bash
-sudo apt install -y git openjdk-17-jdk python3 python3-venv
+sudo apt install -y git openjdk-17-jdk python3 python3-venv python3-pip docker.io docker-compose-v2
+sudo systemctl enable --now docker
+sudo usermod -aG docker "$USER"
 git clone https://github.com/Aree17/Sistemas-Distribuidos.git
 cd "Sistemas-Distribuidos/Unidad 1/APE6"
 python3 -m venv .venv
 source .venv/bin/activate
-pip install "paho-mqtt==2.2.0" pika
+pip install -r requirements.txt
 ```
 
-Si tu distribución no ofrece `openjdk-17-jdk`, instala `openjdk-21-jdk`.
+Cierra la sesión y vuelve a entrar después de `usermod` para aplicar el grupo `docker`. En cada terminal de Python activa el entorno con `source .venv/bin/activate`.
 
-### Windows
-
-En PowerShell:
+### Windows PowerShell
 
 ```powershell
-winget install --id Docker.DockerDesktop -e
-winget install --id EclipseAdoptium.Temurin.21.JDK -e
-winget install --id Python.Python.3.13 -e
-winget install --id Git.Git -e
-```
-
-Abre Docker Desktop y espera a que indique "Engine running". Cierra PowerShell, abre una ventana nueva y ejecuta:
-
-```powershell
+winget install --id Git.Git -e --source winget
+winget install --id EclipseAdoptium.Temurin.21.JDK -e --source winget
+winget install --id Python.Python.3.13 -e --source winget
+winget install --id Docker.DockerDesktop -e --source winget
 git clone https://github.com/Aree17/Sistemas-Distribuidos.git
-cd "Sistemas-Distribuidos/Unidad 1/APE6"
+cd "Sistemas-Distribuidos\Unidad 1\APE6"
 python -m venv .venv
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-.venv/Scripts/Activate.ps1
-pip install "paho-mqtt==2.2.0" pika
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
 ```
 
-No hace falta cambiar direcciones ni credenciales para usar una sola computadora: el código se conecta a `localhost` con el usuario predeterminado `guest`.
+Abre Docker Desktop y espera hasta que muestre **Engine running**. En cada terminal de Python repite `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` y `.\.venv\Scripts\Activate.ps1`.
 
-## Ejecución
+## Ejecución en una sola computadora
 
-Abre una terminal por componente en `Unidad 1/APE6` y respeta el orden. En las terminales de Python, activa primero el entorno virtual:
+Abre una terminal por componente en `Unidad 1/APE6` y respeta el orden. En Windows escribe `python` en lugar de `python3`.
 
-- Linux: `source .venv/bin/activate`
-- Windows: `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` y después `.venv/Scripts/Activate.ps1`
+### Paso 1 — Levantar los brokers
 
-### Paso 1: brokers
-
-Linux:
+Linux Mint:
 
 ```bash
-sudo docker compose up -d
-sudo docker compose exec rabbitmq rabbitmq-diagnostics -q ping
+docker compose up -d
+docker compose exec rabbitmq rabbitmq-diagnostics -q ping
 ```
 
-Windows:
+Windows PowerShell:
 
 ```powershell
 docker compose up -d
 docker compose exec rabbitmq rabbitmq-diagnostics -q ping
 ```
 
-Si el diagnóstico falla, espera unos segundos y repítelo.
+El diagnóstico de RabbitMQ debe mostrar `Ping succeeded`. La consola web de RabbitMQ está en <http://localhost:15672> con usuario y contraseña `guest`.
 
-### Paso 2: Spring Boot
+### Paso 2 — Iniciar la aplicación Spring Boot
 
-La primera ejecución descarga Maven y las dependencias.
+En una terminal nueva entra en `fleet-monitor`. En Linux crea el lanzador ejecutable a partir de `mvnw.txt`; en Windows usa `mvnw.cmd`.
 
-Linux:
+Linux Mint:
 
 ```bash
 cd fleet-monitor
 cp mvnw.txt mvnw
 chmod +x mvnw
+./mvnw clean test
 ./mvnw spring-boot:run
 ```
 
-Windows:
+Resultado esperado de las pruebas: `Tests run: 1, Failures: 0, Errors: 0, Skipped: 0` y `BUILD SUCCESS`. La primera ejecución descarga Maven y las dependencias.
+
+Windows PowerShell:
 
 ```powershell
 cd fleet-monitor
-./mvnw.cmd spring-boot:run
+.\mvnw.cmd clean test
+.\mvnw.cmd spring-boot:run
 ```
 
-### Paso 3: scripts de Python
+La API queda disponible en `http://localhost:8080`. Deja esta terminal en ejecución.
 
-Cada script va en su propia terminal. En Windows, escribe `python` en lugar de `python3`.
+### Paso 3 — Ejecutar los scripts de Python
+
+Cada script va en su propia terminal con el entorno virtual activo y desde la carpeta `Unidad 1/APE6`.
+
+Linux Mint:
 
 ```bash
 python3 mqtt_rabbitmq_bridge.py
@@ -147,74 +154,149 @@ python3 mqtt_subscriber.py
 python3 sensor_simulador.py
 ```
 
-El suscriptor (`mqtt_subscriber.py`) es opcional. Paho puede mostrar un aviso de obsolescencia sobre los callbacks, porque los scripts usan la versión 1 de esa API.
+Windows PowerShell:
 
-## Comprobación
+```powershell
+python mqtt_rabbitmq_bridge.py
+```
 
-Linux:
+```powershell
+python mqtt_subscriber.py
+```
+
+```powershell
+python sensor_simulador.py
+```
+
+El suscriptor SQLite es opcional si solo vas a consultar la API. El sensor publica los datos de los tres vehículos y repite cada 5 segundos.
+
+## Verificación
+
+Espera al menos 10 segundos desde que inicia el sensor y ejecuta las consultas.
+
+Linux Mint:
 
 ```bash
 curl http://localhost:8080/api/fleet/status
 curl http://localhost:8080/api/fleet/vehicle/VH-001/telemetria
-sudo docker compose exec mosquitto mosquitto_sub -t 'flota/#' -v
+docker compose exec mosquitto mosquitto_sub -t "flota/#" -C 3 -v
 ```
 
-Windows:
+Windows PowerShell:
 
 ```powershell
-Invoke-RestMethod http://localhost:8080/api/fleet/status
-Invoke-RestMethod http://localhost:8080/api/fleet/vehicle/VH-001/telemetria
-docker compose exec mosquitto mosquitto_sub -t 'flota/#' -v
+Invoke-RestMethod "http://localhost:8080/api/fleet/status"
+Invoke-RestMethod "http://localhost:8080/api/fleet/vehicle/VH-001/telemetria"
+docker compose exec mosquitto mosquitto_sub -t "flota/#" -C 3 -v
 ```
 
-- En la terminal de Spring Boot aparecen los mensajes GPS y las alertas.
-- Hay alerta si la temperatura supera 4 °C o el combustible baja de 20 %. Los valores son aleatorios, así que no aparece en todas las rondas.
-- La consola de RabbitMQ está en <http://localhost:15672>, con usuario y contraseña `guest`.
+Resultados esperados:
 
-### Alcance actual
+- `GET /api/fleet/status` devuelve `totalVehicles` mayor que cero (hasta `3` cuando ya publicaron los tres vehículos), `activeAlerts` con la cantidad de alertas recibidas y `timestamp`.
+- `GET /api/fleet/vehicle/VH-001/telemetria` devuelve un arreglo con los mensajes GPS en formato JSON recibidos para `VH-001`. El arreglo está vacío solo si todavía no llegó ningún mensaje de ese vehículo.
+- `mosquitto_sub` muestra tres mensajes con topics de la flota y sus cargas JSON. Se detiene solo con `-C 3`.
+- En la terminal de Spring Boot aparecen líneas `GPS recibido desde la red:` y, cuando corresponde, `ALERTA TEMPERATURA:`, `ALERTA COMBUSTIBLE:` y `Notificación de alerta:`.
+- Si se inicia `mqtt_subscriber.py`, la base `telemetria.db` contiene las tablas `gps_data`, `temp_data` y `fuel_data` con registros. Se puede comprobar con:
 
-- La API responde con datos de ejemplo; no consulta la telemetría recibida.
-- Spring Boot registra el GPS en la terminal, pero no lo guarda. Solo lo hace el suscriptor SQLite.
-- `cola.notificaciones` recibe las alertas y no tiene consumidor, por lo que sus mensajes se acumulan.
+Linux Mint:
 
-## Usar varias computadoras
+```bash
+python3 -c "import sqlite3; c=sqlite3.connect('telemetria.db'); [print(t, c.execute(f'select count(*) from {t}').fetchone()[0]) for t in ('gps_data','temp_data','fuel_data')]"
+```
 
-Mosquitto, RabbitMQ, Spring Boot y el puente se ejecutan en una computadora, que actúa como servidor. Las demás ejecutan los sensores.
+Windows PowerShell:
 
-1. En el servidor, obtén su IP:
+```powershell
+python -c "import sqlite3; c=sqlite3.connect('telemetria.db'); [print(t, c.execute(f'select count(*) from {t}').fetchone()[0]) for t in ('gps_data','temp_data','fuel_data')]"
+```
 
-   - Linux: `hostname -I`
-   - Windows: `ipconfig` (dirección IPv4)
+Hay alerta de temperatura cuando el valor supera `4` °C y alerta de combustible cuando el nivel es menor que `20` %. Como los valores son aleatorios, las alertas aparecen cuando el sensor genera una lectura fuera de esos límites.
 
-   Si aparecen varias, usa la de la red Wi-Fi o Ethernet que comparten los equipos.
+## API REST de `fleet-monitor`
 
-2. En cada computadora con sensores, escribe esa IP en `sensor_simulador.py`:
+| Método | Ruta | Respuesta |
+|---|---|---|
+| `GET` | `/api/fleet/status` | `totalVehicles`, `activeAlerts` y `timestamp`. |
+| `GET` | `/api/fleet/vehicle/{id}/telemetria` | Lista de mensajes GPS recibidos para el vehículo indicado. |
 
-   ```python
-   BROKER = "IP_DEL_SERVIDOR"
-   ```
+## Uso entre computadoras
 
-   Haz lo mismo en `mqtt_subscriber.py` si el suscriptor se ejecuta en otra computadora.
+En una instalación distribuida, una computadora actúa como servidor y ejecuta Mosquitto, RabbitMQ, Spring Boot, el puente y el suscriptor; las demás ejecutan los sensores.
 
-3. Si el firewall del servidor bloquea MQTT, permite el puerto:
+1. En el servidor obten la dirección IPv4 de la interfaz de red:
 
-   - Linux: `sudo ufw allow 1883/tcp`
-   - Windows, en PowerShell como administrador: `New-NetFirewallRule -DisplayName 'MQTT' -Direction Inbound -Action Allow -Protocol TCP -LocalPort 1883 -Profile Private`
+Linux Mint:
 
-No subas al repositorio las IP de tus equipos. MQTT acepta conexiones sin contraseña, así que usa esta configuración solo en una red de confianza.
+```bash
+hostname -I
+```
 
-## Detener
+Windows PowerShell:
 
-Presiona `Ctrl+C` en sensores, suscriptor, puente y Spring Boot, en ese orden. Después ejecuta `docker compose down` (en Linux, con `sudo`).
+```powershell
+ipconfig
+```
 
-## Problemas frecuentes
+2. En cada computadora con sensores define la IP del servidor antes de ejecutar el script.
 
-| Síntoma | Solución |
-|---|---|
-| Windows: Docker no responde | Abre Docker Desktop y espera a que indique "Engine running". |
-| El puerto 1883 está ocupado | Detén el otro broker MQTT o los contenedores de la APE 5. |
-| El nombre `mosquitto_broker` ya está en uso | Ejecuta `docker compose down` en la carpeta de la APE 5. |
-| `Connection refused` en MQTT o RabbitMQ | Revisa `docker compose ps`; RabbitMQ tarda unos segundos en iniciar. |
-| Tiempo de espera agotado desde otra computadora | Comprueba la IP, el firewall y que los equipos estén en la misma red. |
-| `ModuleNotFoundError: pika` o `paho` | Activa el entorno virtual y repite el comando `pip install`. |
-| Error de versión de Java | Comprueba `java -version`. Debe ser 17 o superior; si no, revisa `JAVA_HOME`. |
+Linux Mint:
+
+```bash
+export MQTT_HOST="IP_DEL_SERVIDOR"
+python3 sensor_simulador.py
+```
+
+Windows PowerShell:
+
+```powershell
+$env:MQTT_HOST = "IP_DEL_SERVIDOR"
+python sensor_simulador.py
+```
+
+3. Variables de entorno disponibles en los scripts Python:
+
+| Variable | Valor por defecto | Uso |
+|---|---|---|
+| `MQTT_HOST` | `localhost` | IP o nombre del broker MQTT. |
+| `MQTT_PORT` | `1883` | Puerto MQTT. |
+| `RABBITMQ_HOST` | `localhost` | IP o nombre de RabbitMQ para el puente. |
+| `TELEMETRIA_DB` | `telemetria.db` | Ruta de la base SQLite del suscriptor. |
+
+4. Si el puente o el suscriptor se ejecutan en otra computadora, RabbitMQ debe aceptar conexiones desde esa red; para Spring Boot en otra computadora se define `SPRING_RABBITMQ_HOST` con la IP del servidor. Permite el puerto `1883` en el firewall del servidor.
+
+Linux Mint:
+
+```bash
+sudo ufw allow 1883/tcp
+```
+
+Windows PowerShell (como administrador):
+
+```powershell
+New-NetFirewallRule -DisplayName "APE6 MQTT" -Direction Inbound -Action Allow -Protocol TCP -LocalPort 1883 -Profile Private
+```
+
+No publiques direcciones IP privadas en el repositorio. El broker MQTT de esta práctica acepta conexiones anónimas; usa esta configuración en una red local de confianza.
+
+## Detención y limpieza
+
+1. Pulsa `Ctrl+C` en las terminales de `sensor_simulador.py`, `mqtt_subscriber.py`, `mqtt_rabbitmq_bridge.py` y Spring Boot.
+2. Detén los contenedores:
+
+```bash
+docker compose down
+```
+
+3. Para repetir la práctica con una base vacía elimina `telemetria.db`.
+
+Linux Mint:
+
+```bash
+rm -f telemetria.db
+```
+
+Windows PowerShell:
+
+```powershell
+Remove-Item telemetria.db -ErrorAction SilentlyContinue
+```

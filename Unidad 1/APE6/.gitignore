@@ -1,0 +1,10 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.db
+*.sqlite
+mosquitto/data/
+mosquitto/log/
+fleet-monitor/target/
+fleet-monitor/mvnw

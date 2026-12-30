@@ -1,15 +1,16 @@
 import json
+import os
 import time
 import random
 from datetime import datetime
 import paho.mqtt.client as mqtt
 
-BROKER = "localhost"
-PUERTO = 1883
+BROKER = os.getenv("MQTT_HOST", "localhost")
+PUERTO = int(os.getenv("MQTT_PORT", "1883"))
 VEHICULOS = ["VH-001", "VH-002", "VH-003"]
 
-def on_connect(client, userdata, flags, rc):
-    print(f"[{datetime.now().isoformat()}] Conectado al broker MQTT (rc={rc})")
+def on_connect(client, userdata, flags, reason_code, properties):
+    print(f"[{datetime.now().isoformat()}] Conectado al broker MQTT ({reason_code})")
 
 def simular_gps(id_vehiculo):
     base_lat = -2.1709
@@ -38,7 +39,7 @@ def simular_combustible(id_vehiculo):
     }
 
 def principal():
-    client = mqtt.Client()
+    client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
     client.on_connect = on_connect
     client.connect(BROKER, PUERTO)
     client.loop_start()
