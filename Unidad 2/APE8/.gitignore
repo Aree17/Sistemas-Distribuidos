@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+logs/**/*.jsonl
+captures/*.pcap*
+results/*.csv
+results/*.txt
+results/*.jsonl
+*.log

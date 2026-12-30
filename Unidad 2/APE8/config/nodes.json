@@ -1,0 +1,9 @@
+{
+  "order": ["pc1", "pc2", "pc3", "pc4", "pc5"],
+  "nodes": {
+    "pc1": {"host": "192.168.77.10"}, "pc2": {"host": "192.168.77.11"},
+    "pc3": {"host": "192.168.77.12"}, "pc4": {"host": "192.168.77.13"},
+    "pc5": {"host": "192.168.77.14"}
+  },
+  "ports": {"cristian_tcp": 5001, "cristian_udp": 5001, "berkeley": 5002, "lamport": 5003, "vector": 5004}
+}
