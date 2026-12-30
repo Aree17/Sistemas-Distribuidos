@@ -1,16 +1,56 @@
-# React + Vite
+# Frontend del Sistema de Votación en Tiempo Real
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Aplicación React + Vite que consume la API del `api-gateway` y las actualizaciones en vivo por STOMP/WebSocket.
 
-Currently, two official plugins are available:
+## Requisitos
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Node.js 20 o superior con `npm`.
+- Gateway disponible en `http://localhost:8080` para el flujo completo del sistema.
 
-## React Compiler
+## Instalación y ejecución
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### Linux Mint
 
-## Expanding the ESLint configuration
+```bash
+cd "Unidad 2/APE11/proyecto/frontend"
+npm ci
+npm run dev
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Abre <http://localhost:5173>. El proxy de desarrollo envía `/api` y `/ws` al gateway en `http://localhost:8080`.
+
+### Windows PowerShell
+
+```powershell
+cd "Unidad 2\APE11\proyecto\frontend"
+npm ci
+npm run dev
+```
+
+Abre <http://localhost:5173>. Para detener el servidor de desarrollo pulsa `Ctrl+C`.
+
+## Verificación
+
+```bash
+npm test
+npm run build
+```
+
+El build de producción se genera en `dist/` y la configuración de `nginx.conf` sirve esa carpeta y reenvía `/api` y `/ws` al gateway.
+
+## Estructura
+
+```text
+frontend/
+├── index.html
+├── nginx.conf
+├── package.json
+└── src/
+    ├── App.jsx
+    ├── main.jsx
+    └── features/
+        ├── autenticacion/
+        ├── votacion/
+        ├── resultados/
+        └── usuarios/
+```

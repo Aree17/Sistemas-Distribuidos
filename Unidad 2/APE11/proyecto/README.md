@@ -137,8 +137,10 @@ Proyecto_U1_SistemasDistribuidos/
 
 Hay dos formas:
 
-- **Opción A:** todo en una sola PC (modo local, ideal para empezar y entregar)
-- **Opción B:** distribuido en 4 PCs (un microservicio por PC, el objetivo de la materia)
+- **Opción A:** todo en una sola PC (modo local).
+- **Opción B:** distribuido en 4 PCs (un microservicio por PC).
+
+Los comandos de Docker Compose funcionan igual en Linux Mint y en Windows PowerShell. En PowerShell usa `Copy-Item .env.example .env` en lugar de `cp` e `Invoke-RestMethod` en lugar de `curl`. Para la práctica de tolerancia a fallas bizantinas sobre el clúster de coordinadores, consulta el [README de APE 11](../README.md).
 
 ---
 
@@ -154,12 +156,11 @@ Verifica que `.env` contenga un `JWT_SECRET` de al menos 32 caracteres.
 > `JWT_SECRET` debe tener al menos 32 caracteres. Si usas el valor de ejemplo del
 > archivo, el login funcionará, pero en producción cámbialo.
 
-#### A.2 Crear la red compartida (una sola vez)
+#### A.2 Preparar la red y los servicios
 
 ```bash
 docker compose up -d --build
 ```
-> Si dice "already exists", ignóralo.
 
 #### A.3 Levantar todo el sistema
 
@@ -171,22 +172,11 @@ docker compose -f compose.full.yml ps
 > Usa `--build` la primera vez para compilar las imágenes de los microservicios.
 > Espera a que todos los contenedores estén en estado `Up` o `healthy`.
 
-#### A.4 Crear el perfil del administrador (obligatorio la primera vez)
+#### A.4 Crear el perfil del administrador (primera vez)
 
-`autenticacion-service` crea la cuenta `admin` en su propia base de datos, pero
-`usuario-service` **no crea ningún perfil**. Sin ese perfil el login del frontend
-te devuelve al formulario (detrás hace una llamada a
-`/api/v1/usuarios/cuenta/<id>` y recibe `404`).
+`autenticacion-service` crea la cuenta `admin` en su propia base de datos. Crea su perfil en `usuario-service` antes de iniciar sesión en el frontend.
 
-Comprobar que falta:
-
-```bash
-curl -s -o /dev/null -w "%{http_code}\n" \
-  http://localhost:8080/api/v1/usuarios/cuenta/1
-# debería imprimir 404
-```
-
-Insertar el perfil (en **PC1**, dentro del contenedor de PostgreSQL de usuarios):
+Inserta el perfil (en **PC1**, dentro del contenedor de PostgreSQL de usuarios):
 
 ```bash
 docker exec -i votacion-postgres-usuario \
@@ -196,13 +186,14 @@ VALUES (1, '0987654321', 'admin@unl.edu.ec', 'admin', 'Admin', 'Sistema', 'ADMIN
 SQL
 ```
 
-Verificar que ya existe:
+Verifica que el perfil está disponible:
 
 ```bash
 curl -s -o /dev/null -w "%{http_code}\n" \
   http://localhost:8080/api/v1/usuarios/cuenta/1
-# ahora imprime 200
 ```
+
+La respuesta esperada es `200`.
 
 > `id_cuenta=1` es el id de la cuenta `admin` en `autenticaciondb` (PC2 en modo
 > distribuido; aquí todo está en la misma red Docker).
@@ -308,10 +299,10 @@ IPs actuales de este equipo:
 
 | PC | Hostname | IP Tailscale | Rol |
 |----|----------|--------------|-----|
-| PC1 | nobara | 100.82.125.26 | api-gateway + frontend + RabbitMQ + usuario-service |
-| PC2 | asusirlx | 100.97.199.50 | autenticacion-service |
-| PC3 | jasielx | 100.117.1.27 | votacion-service |
-| PC4 | are | 100.72.69.83 | resultados-service |
+| PC1 | PC1 | 192.168.1.101 | api-gateway + frontend + RabbitMQ + usuario-service |
+| PC2 | PC2 | 192.168.1.102 | autenticacion-service |
+| PC3 | PC3 | 192.168.1.103 | votacion-service |
+| PC4 | PC4 | 192.168.1.104 | resultados-service |
 
 #### Paso 2 — Crear la red Docker (una sola vez por PC)
 
@@ -342,20 +333,20 @@ cp .env.pc4.example .env.pc4
 
 Luego edita cada `.env.pcN` con las IPs reales de tu equipo (de la tabla del Paso 1).
 
-**PC1 — nobara**, archivo `.env.pc1` (IPs de ejemplo, ajústalas):
+**PC1 — PC1**, archivo `.env.pc1` (IPs de ejemplo, ajústalas):
 ```env
 JWT_SECRET=<el_mismo_secreto_que_en_PC2>
 RABBITMQ_USER=guest
 RABBITMQ_PASS=guest
 
-AUTH_SERVICE_URI=http://100.97.199.50:8081
-VOTACION_SERVICE_URI=http://100.117.1.27:8082
-RESULTADOS_URL=http://100.72.69.83:8083
-RESULTADOS_WS_URL=ws://100.72.69.83:8083/ws
+AUTH_SERVICE_URI=http://192.168.1.102:8081
+VOTACION_SERVICE_URI=http://192.168.1.103:8082
+RESULTADOS_URL=http://192.168.1.104:8083
+RESULTADOS_WS_URL=ws://192.168.1.104:8083/ws
 USUARIO_SERVICE_URI=http://usuario-service:8084
 
-CORS_ALLOWED_ORIGINS=http://localhost:5173,http://100.82.125.26:3000
-GATEWAY_WS_ALLOWED_ORIGINS=http://localhost:5173,http://localhost:3000,http://100.82.125.26:3000
+CORS_ALLOWED_ORIGINS=http://localhost:5173,http://192.168.1.101:3000
+GATEWAY_WS_ALLOWED_ORIGINS=http://localhost:5173,http://localhost:3000,http://192.168.1.101:3000
 
 POSTGRES_USER=admin
 POSTGRES_PASSWORD=admin
@@ -365,7 +356,7 @@ FRONTEND_PORT=3000
 GATEWAY_PORT=8080
 ```
 
-**PC2 — asusirlx**, archivo `.env.pc2`:
+**PC2 — PC2**, archivo `.env.pc2`:
 ```env
 JWT_SECRET=<el_mismo_secreto_que_en_PC1>
 JWT_EXPIRATION_MS=3600000
@@ -373,7 +364,7 @@ APP_ADMIN_ENABLED=true
 APP_ADMIN_USERNAME=admin
 APP_ADMIN_PASSWORD=admin123
 
-RABBITMQ_HOST=100.82.125.26
+RABBITMQ_HOST=192.168.1.101
 RABBITMQ_PORT=5672
 RABBITMQ_USER=guest
 RABBITMQ_PASS=guest
@@ -383,9 +374,9 @@ POSTGRES_PASSWORD=admin
 SPRING_DATASOURCE_URL=jdbc:postgresql://postgres-autenticacion:5432/autenticaciondb
 ```
 
-**PC3 — jasielx**, archivo `.env.pc3`:
+**PC3 — PC3**, archivo `.env.pc3`:
 ```env
-RABBITMQ_HOST=100.82.125.26
+RABBITMQ_HOST=192.168.1.101
 RABBITMQ_PORT=5672
 RABBITMQ_USER=guest
 RABBITMQ_PASS=guest
@@ -395,9 +386,9 @@ POSTGRES_PASSWORD=admin
 SPRING_DATASOURCE_URL=jdbc:postgresql://postgres-votacion:5432/votaciondb
 ```
 
-**PC4 — are (Windows)**, archivo `.env.pc4`:
+**PC4 — PC4 (Windows)**, archivo `.env.pc4`:
 ```env
-RABBITMQ_HOST=100.82.125.26
+RABBITMQ_HOST=192.168.1.101
 RABBITMQ_PORT=5672
 RABBITMQ_USER=guest
 RABBITMQ_PASS=guest
@@ -406,36 +397,36 @@ RESULTADOS_DB_URL=jdbc:postgresql://resultados-db:5432/resultadosdb
 RESULTADOS_DB_USER=resultados
 RESULTADOS_DB_PASSWORD=resultados
 
-RESULTADOS_CORS_ALLOWED_ORIGINS=http://localhost:5173,http://localhost:3000,http://100.82.125.26:3000
-RESULTADOS_WS_ALLOWED_ORIGINS=http://localhost:5173,http://localhost:3000,http://100.82.125.26:3000
+RESULTADOS_CORS_ALLOWED_ORIGINS=http://localhost:5173,http://localhost:3000,http://192.168.1.101:3000
+RESULTADOS_WS_ALLOWED_ORIGINS=http://localhost:5173,http://localhost:3000,http://192.168.1.101:3000
 ```
 
 #### Paso 5 — Levantar cada PC
 
 **Orden:** PC1 primero (RabbitMQ), después PC2, PC3 y PC4.
 
-**PC1 — nobara:**
+**PC1 — PC1:**
 ```bash
 cd ~/Files/SD/Proyecto_U1_SistemasDistribuidos
 docker compose --env-file .env.pc1 -f distributed/pc1.yml up -d --build
 ```
 Queda en: `http://<IP-PC1>:3000`
 
-**PC2 — asusirlx:**
+**PC2 — PC2:**
 ```bash
 cd ~/Files/SD/Proyecto_U1_SistemasDistribuidos
 docker compose --env-file .env.pc2 \
   -f services/autenticacion-service/docker-compose.yml up -d --build
 ```
 
-**PC3 — jasielx:**
+**PC3 — PC3:**
 ```bash
 cd ~/Files/SD/Proyecto_U1_SistemasDistribuidos
 docker compose --env-file .env.pc3 \
   -f services/votacion-service/docker-compose.yml up -d --build
 ```
 
-**PC4 — are (Windows PowerShell):**
+**PC4 — PC4 (Windows PowerShell):**
 ```powershell
 cd ~/Files/SD/Proyecto_U1_SistemasDistribuidos
 docker compose --env-file .env.pc4 `
@@ -444,8 +435,7 @@ docker compose --env-file .env.pc4 `
 
 #### Paso 6 — Crear el perfil del administrador en PC1
 
-Es lo mismo que en Opción A: `admin` existe en auth (PC2), pero falta su perfil
-en usuario-service (PC1).
+Crea el perfil de `admin` en `usuario-service` (PC1), igual que en la Opción A.
 
 En **PC1**:
 
@@ -459,18 +449,18 @@ SQL
 
 #### Paso 7 — Abrir puertos en el firewall
 
-**nobara / jasielx (Fedora, firewalld):**
+**PC1 / PC3 (Fedora, firewalld):**
 ```bash
 sudo firewall-cmd --permanent --add-port=3000/tcp --add-port=8080/tcp --add-port=5672/tcp --add-port=15672/tcp
 sudo firewall-cmd --reload
 ```
 
-**asusirlx (si usa ufw):**
+**PC2 (si usa ufw):**
 ```bash
 sudo ufw allow 8081/tcp
 ```
 
-**are (Windows, PowerShell como administrador):**
+**PC4 (Windows, PowerShell como administrador):**
 ```powershell
 New-NetFirewallRule -DisplayName "Votacion 8083" -Direction Inbound `
   -LocalPort 8083 -Protocol TCP -Action Allow
@@ -481,10 +471,10 @@ New-NetFirewallRule -DisplayName "Votacion 8083" -Direction Inbound `
 Desde cualquier PC:
 
 ```bash
-curl http://100.82.125.26:3000/
-curl http://100.97.199.50:8081/actuator/health
-curl http://100.117.1.27:8082/actuator/health
-curl http://100.72.69.83:8083/actuator/health
+curl http://192.168.1.101:3000/
+curl http://192.168.1.102:8081/actuator/health
+curl http://192.168.1.103:8082/actuator/health
+curl http://192.168.1.104:8083/actuator/health
 ```
 
 En PC1, RabbitMQ debe mostrar conexiones de las otras tres PCs:
@@ -496,7 +486,7 @@ docker exec votacion-rabbitmq rabbitmqctl list_connections user peer_host
 Abrir en el navegador:
 
 ```
-http://100.82.125.26:3000
+http://192.168.1.101:3000
 ```
 
 Credenciales:
@@ -544,10 +534,10 @@ Solo cambian las IPs. **No se toca código, Dockerfiles ni compose.**
 
 | Archivo | Qué reemplazar | Por |
 |---------|----------------|-----|
-| `.env.pc1` | `100.97.199.50` | IP de PC2 en el hotspot |
-| | `100.117.1.27` | IP de PC3 en el hotspot |
-| | `100.72.69.83` (2 veces) | IP de PC4 en el hotspot |
-| | `100.82.125.26` (2 veces) | IP de PC1 en el hotspot |
+| `.env.pc1` | `192.168.1.102` | IP de PC2 en el hotspot |
+| | `192.168.1.103` | IP de PC3 en el hotspot |
+| | `192.168.1.104` (2 veces) | IP de PC4 en el hotspot |
+| | `192.168.1.101` (2 veces) | IP de PC1 en el hotspot |
 | `.env.pc2` | `RABBITMQ_HOST` | IP de PC1 en el hotspot |
 | `.env.pc3` | `RABBITMQ_HOST` | IP de PC1 en el hotspot |
 | `.env.pc4` | `RABBITMQ_HOST` + las 2 de CORS/WS | IP de PC1 en el hotspot |
@@ -560,19 +550,7 @@ Solo cambian las IPs. **No se toca código, Dockerfiles ni compose.**
 
 ---
 
-### Problemas comunes
-
-| Síntoma | Causa probable |
-|---------|----------------|
-| `curl` a otra PC no responde | firewall cerrado o Tailscale desconectado (`tailscale status`) |
-| Gateway da 502 | la PC destino no está arriba o la URI del `.env.pc1` está mal |
-| RabbitMQ no recibe conexiones | `RABBITMQ_HOST` del `.env.pc2/3/4` apunta a una IP vieja |
-| Error de CORS en el navegador | falta `http://<IP-PC1>:3000` en `CORS_ALLOWED_ORIGINS` |
-| `include` no reconocido | Docker Compose < 2.20; actualiza (`docker compose version`) |
-| JWT inválido entre gateway y auth | `JWT_SECRET` distinto en `.env.pc1` y `.env.pc2` |
-| Login no avanza del formulario | falta el perfil del usuario en `db_usuarios` (ver A.4) |
-
-### 3. Levantar SOLO tu microservicio (desarrollo diario)
+### 3. Levantar un microservicio de forma individual
 
 Cada quien trabaja con **su** fragmento, sin tocar el de los demás. Primero crea la red compartida (solo la primera vez):
 ```bash
@@ -654,18 +632,8 @@ cd frontend && npm test && npm run build
 docker compose -f compose.full.yml config --quiet
 ```
 
-## Estado actual
-- [x] Infraestructura (RabbitMQ) y estructura por fragmentos
-- [x] Esqueleto de `votacion-service` (conectado a `votaciondb`)
-- [x] `api-gateway` (Spring Cloud Gateway, enrutando `/api/votos` y `/api/v1/auth`)
-- [x] Frontend React base (Vite + estructura por features)
-- [x] `autenticacion-service` (JWT, sesiones, Flyway y Docker)
-- [ ] Flujo REST del voto + productor RabbitMQ (`votacion-service`)
-- [ ] `resultados-service` (consumidor + WebSocket)
-- [ ] `usuarios-service`
-- [x] Dockerfiles + `compose.full.yml` completo (`docker compose -f compose.full.yml up`)
+## Seguridad de configuración
 
-## Flujo de trabajo con Git
-- Cada integrante trabaja en **su propia rama**.
-- No subir **nunca** el archivo `.env` (ya está en `.gitignore`).
-- Antes de commitear: `git status` y verificar que no aparezcan `.env` ni `target/`.
+- Conserva `.env` fuera del control de versiones; el repositorio solo incluye `.env.example`.
+- Verifica con `git status` que no aparezcan `.env` ni carpetas `target/` antes de confirmar cambios.
+- Usa `JWT_SECRET` de al menos 32 caracteres y compártelo solo entre los servicios que validan tokens.

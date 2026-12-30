@@ -17,11 +17,20 @@ docker compose -f docker-compose.yml \
                -f services/autenticacion-service/docker-compose.yml up -d --build
 ```
 
-O desde el IDE:
+O desde el IDE o una terminal:
+
+Linux Mint:
 
 ```bash
 cd services/autenticacion-service
 ./mvnw spring-boot:run
+```
+
+Windows PowerShell:
+
+```powershell
+cd services\autenticacion-service
+.\mvnw.cmd spring-boot:run
 ```
 
 Requiere un PostgreSQL local en `localhost:5433` con base `autenticaciondb`, o bien definir:

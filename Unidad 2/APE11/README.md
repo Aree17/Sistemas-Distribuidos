@@ -2,163 +2,172 @@
 
 [← Volver al portafolio](../../README.md)
 
-## En qué se basa la práctica
+## 1. Descripción
 
-Simulación de consenso con nodos bizantinos sobre el clúster de coordinadores del proyecto
-"Sistema de Votación en Tiempo Real" (Unidad 1). Cada nodo es un contenedor Docker
-independiente (Spring Boot, Java 21) y se comunica con los demás por HTTP real. El coordinador
-se elige con el algoritmo **Bully** ya existente y es quien calcula la decisión de cada ronda.
+Simulación de consenso con nodos bizantinos sobre el clúster de coordinadores del proyecto **Sistema de Votación en Tiempo Real**. Cada nodo es un contenedor Docker independiente (Spring Boot, Java 21) y se comunica con los demás por HTTP real. El coordinador se elige con el algoritmo **Bully** y calcula la decisión de cada ronda.
 
-Lo que se puede mostrar en consola:
+La práctica permite:
 
-- Votación **SI/NO** de la propuesta `Aprobar Transacción` por ronda, con mayoría estricta.
-- **Nodos bizantinos** (0, 1 o 2) que envían **votos contradictorios**: SI a unos nodos y NO a otros en la misma ronda.
-- **Detección** de esas contradicciones comparando lo que recibió cada nodo.
-- Comparación entre **mayoría simple** y un **modo reforzado** que excluye a los emisores contradictorios.
-- Escenarios con **N=4** y **N=7** nodos y el cumplimiento de la condición **N ≥ 3f + 1**.
+- Ejecutar votaciones **SI/NO** sobre la propuesta `Aprobar Transacción` con mayoría estricta.
+- Configurar **nodos bizantinos** (0, 1 o 2) que envían votos contradictorios: `SI` a unos nodos y `NO` a otros en la misma ronda.
+- Detectar esas contradicciones comparando lo que recibió cada nodo.
+- Comparar la **mayoría simple** con un **modo reforzado** que excluye a los emisores contradictorios.
+- Ejecutar escenarios con **N=4** y **N=7** nodos y comprobar la condición **N ≥ 3f + 1**.
 
----
+## 2. Cómo funciona
 
-## 1. Requisitos
+### Elección de coordinador
 
-| Requisito | Windows | Linux |
+Cada nodo ejecuta el algoritmo Bully con su ID numérico (`1..N`). El nodo activo con el ID más alto se convierte en coordinador y los demás conocen su identidad. Antes de cada ronda, `run-bft.ps1` espera a que todos los nodos coincidan en el coordinador y verifica que el clúster esté estable.
+
+### Votación y detección de contradicciones
+
+1. Cada nodo emite su voto (`SI` o `NO`) a todos los participantes.
+2. El nodo bizantino, si existe, envía un voto distinto según el destinatario.
+3. Los receptores registran y validan los votos recibidos.
+4. El coordinador compara las vistas y marca como contradictorios a los emisores que enviaron votos diferentes.
+5. Se calculan dos resultados:
+
+| Modo | Regla |
+|---|---|
+| **Simple (`q`)** | Mayoría estricta sobre todos los votos recibidos por el coordinador: `q = floor(N/2) + 1`. |
+| **Reforzado (`Q`)** | Excluye emisores contradictorios y exige el umbral `Q = floor((N+F)/2) + 1`, con `F = floor((N-1)/3)`. |
+
+Las decisiones posibles son `APROBADA`, `RECHAZADA` o `SIN_CONSENSO` (ninguna opción alcanza el umbral). La condición **N ≥ 3f + 1** relaciona el total de nodos con la cantidad real de nodos bizantinos `f`.
+
+### Escenarios de la matriz
+
+| Escenario | N | Bizantinos | N ≥ 3f+1 | q simple | Q reforzado |
+|---|---:|---|---|---:|---:|
+| S01 | 4 | — | Sí | 3 | 3 |
+| S02 | 4 | 1 | Sí | 3 | 3 |
+| S03 | 4 | 1, 2 | No | 3 | 3 |
+| S04 | 7 | — | Sí | 4 | 5 |
+| S05 | 7 | 1 | Sí | 4 | 5 |
+| S06 | 7 | 1, 2 | Sí | 4 | 5 |
+
+## 3. Requisitos
+
+| Requisito | Linux Mint 22.3 | Windows 11 |
 |---|---|---|
-| Docker con Compose v2 | Docker Desktop en ejecución | Docker Engine y el complemento Compose |
-| PowerShell | Windows PowerShell 5.1 (ya incluido) o PowerShell 7 | PowerShell 7 (`pwsh`), porque los scripts son `.ps1` |
-| Puertos libres | `8091`–`8094` para N=4 y `8091`–`8097` para N=7 | Los mismos |
-| Internet | Solo la primera vez, para descargar las imágenes `maven:3.9.9-eclipse-temurin-21` y `eclipse-temurin:21-jre` | Igual |
+| Docker | `docker.io` y `docker-compose-v2` | Docker Desktop con Docker Compose v2 |
+| PowerShell | PowerShell 7 (`pwsh`) | PowerShell 7 (`pwsh`) |
+| Git | `git` | `git` |
+| Puertos | `8091` a `8097` libres | `8091` a `8097` libres |
+| Recursos | Conexión a Internet para construir la imagen y descargar dependencias | Igual |
 
-No hace falta Java ni Maven en el equipo: la compilación y las pruebas se ejecutan dentro de Docker.
-El primer arranque tarda unos minutos (descarga de dependencias + pruebas unitarias en el build).
+- El clúster usa las imágenes `maven:3.9.9-eclipse-temurin-21`, `eclipse-temurin:21-jre` y los servicios definidos en `proyecto/`.
+- Los servicios HTTP del clúster no incluyen autenticación y escuchan en `localhost`; se ejecutan en una red local de laboratorio y no deben exponerse a redes públicas.
 
----
+## 4. Instalación
 
-## 2. Archivos relevantes
+### 4.1 Linux Mint
 
-```
-APE11/
-├── README.md                         ← este archivo
-└── proyecto/
-    ├── ape11-network.yml             ← override Docker aislado: red, imagen, nodos 5–7 (perfil "seven")
-    ├── distributed/coordinator-cluster.yml   ← clúster base de 4 coordinadores (proyecto original)
-    ├── scripts/bft/
-    │   ├── run-bft.ps1               ← ejecuta UNA ronda (y opcionalmente levanta el clúster)
-    │   ├── bft-summary.ps1           ← tabla comparativa de rondas ya ejecutadas (solo lectura)
-    │   └── run-bft-matrix.ps1        ← los 6 escenarios (N=4/7 × f=0/1/2), 3 rondas cada uno
-    └── services/coordinator-node/
-        └── src/main/java/ec/unl/distribuidos/coordinator/
-            ├── service/BftService.java           ← envío, recepción, detección y decisión
-            ├── service/BullyElectionService.java ← elección del coordinador (Bully)
-            ├── controller/BftController.java     ← API REST /api/bft/*
-            └── model/VotePlan.java, VoteMessage.java, BftDecisionRequest.java
+1. Instala Git, Docker, Compose y dependencias de PowerShell:
+
+```bash
+sudo apt update
+sudo apt install -y git curl docker.io docker-compose-v2
+sudo systemctl enable --now docker
+sudo usermod -aG docker "$USER"
 ```
 
-Todo se ejecuta con el nombre de proyecto Compose **`ape11-bft`** (contenedores `ape11-bft-coordinator-N`,
-red `ape11-bft-network`). No toca otros contenedores, imágenes ni volúmenes del equipo.
+Cierra la sesión de escritorio y vuelve a entrar para aplicar el grupo `docker`.
 
----
+2. Instala PowerShell 7 en `/opt/microsoft/powershell/7`:
 
-## 3. Instalación y preparación
+```bash
+curl -sSL "https://github.com/PowerShell/PowerShell/releases/download/v7.7.1/powershell-7.7.1-linux-x64.tar.gz" -o /tmp/powershell.tar.gz
+sudo mkdir -p /opt/microsoft/powershell/7
+sudo tar zxf /tmp/powershell.tar.gz -C /opt/microsoft/powershell/7
+sudo chmod +x /opt/microsoft/powershell/7/pwsh
+sudo ln -sf /opt/microsoft/powershell/7/pwsh /usr/local/bin/pwsh
+pwsh --version
+```
 
-Sigue solo el apartado de tu sistema. Desde la sección 4, los comandos son los mismos en Windows y en Linux.
+3. Verifica Docker:
 
-### 3.1. Windows
+```bash
+docker info --format '{{.ServerVersion}}'
+docker compose version
+```
 
-1. Instala [Git](https://git-scm.com/downloads) y [Docker Desktop](https://www.docker.com/products/docker-desktop/). Abre Docker Desktop y espera a que indique "Engine running".
-2. Abre **PowerShell**, clona el repositorio y entra a la carpeta `proyecto`:
+4. Clona el repositorio y entra a la carpeta del proyecto:
 
-```powershell
+```bash
 git clone https://github.com/Aree17/Sistemas-Distribuidos.git
 cd "Sistemas-Distribuidos/Unidad 2/APE11/proyecto"
 ```
 
-3. Permite la ejecución de scripts **solo en esta ventana** (no cambia la configuración del sistema):
+5. Abre PowerShell 7:
+
+```bash
+pwsh
+```
+
+Los comandos de las secciones 5 y 6 se ejecutan dentro de `pwsh`. Para volver a Bash escribe `exit`.
+
+### 4.2 Windows PowerShell
+
+1. Abre PowerShell y ejecuta:
+
+```powershell
+winget install --id Git.Git -e --source winget
+winget install --id Docker.DockerDesktop -e --source winget
+winget install --id Microsoft.PowerShell -e --source winget
+```
+
+2. Abre **Docker Desktop** y espera hasta que su estado sea **Engine running**. Cierra y abre una terminal de PowerShell 7.
+
+3. Verifica las herramientas:
+
+```powershell
+docker info --format '{{.ServerVersion}}'
+docker compose version
+pwsh --version
+```
+
+4. Clona el repositorio y entra a la carpeta del proyecto:
+
+```powershell
+git clone https://github.com/Aree17/Sistemas-Distribuidos.git
+cd "Sistemas-Distribuidos\Unidad 2\APE11\proyecto"
+```
+
+5. Habilita la ejecución de scripts solo en la ventana actual si la política de Windows lo requiere:
 
 ```powershell
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 ```
 
-### 3.2. Linux (Ubuntu)
+## 5. Ejecución
 
-1. Instala Git, Docker, Compose y PowerShell 7:
+Todos los comandos se ejecutan desde `Unidad 2/APE11/proyecto`, ya sea en `pwsh` sobre Linux Mint o en PowerShell 7 sobre Windows.
 
-```bash
-sudo apt update
-sudo apt install -y git docker.io docker-compose-v2
-sudo snap install powershell --classic
-```
+### 5.1 Demostración con N = 4
 
-En otras distribuciones, sigue las guías oficiales de [Docker Engine](https://docs.docker.com/engine/install/) y [PowerShell](https://learn.microsoft.com/powershell/scripting/install/installing-powershell-on-linux).
-
-2. Inicia Docker y permite usarlo sin `sudo`. Después, **cierra la sesión y vuelve a entrar** para que se aplique el permiso:
-
-```bash
-sudo systemctl enable --now docker
-sudo usermod -aG docker $USER
-```
-
-3. Clona el repositorio, entra a la carpeta `proyecto` y abre PowerShell:
-
-```bash
-git clone https://github.com/Aree17/Sistemas-Distribuidos.git
-cd "Sistemas-Distribuidos/Unidad 2/APE11/proyecto"
-pwsh
-```
-
-A partir de aquí, escribe los comandos **dentro de `pwsh`**, no en Bash. En Linux no hace falta `Set-ExecutionPolicy`. Para salir, escribe `exit`.
-
-### 3.3. Comprobar Docker (ambos sistemas)
-
-```powershell
-docker info --format '{{.ServerVersion}}'
-docker compose version
-```
-
----
-
-## 4. Demostración paso a paso (N = 4)
-
-### Paso 1 — Levantar el clúster y ejecutar una ronda sin fallas
-
-`-StartCluster` detiene cualquier clúster `ape11-bft` anterior, construye la imagen, arranca los
-nodos y **espera a que los N nodos coincidan en el coordinador Bully** (el de ID más alto) antes de votar.
+1. Levanta el clúster y ejecuta una ronda sin nodos bizantinos. El parámetro `-StartCluster` detiene un clúster `ape11-bft` anterior, construye la imagen, inicia los nodos y espera a que los 4 nodos coincidan en el coordinador Bully:
 
 ```powershell
 ./scripts/bft/run-bft.ps1 -N 4 -HonestPattern AllSI -RoundId DEMO-1 -StartCluster
 ```
 
-Resultado esperado: `decision=APROBADA` con `SI=4 NO=0`.
-
-Opcional — ver los 4 nodos y el coordinador elegido:
-
-```powershell
-docker ps --filter name=ape11-bft
-1..4 | ForEach-Object { Invoke-RestMethod "http://localhost:809$_/api/coordinator/status" } | Format-Table nodeId,coordinatorId,coordinatorName,electionInProgress
-```
-
-### Paso 2 — Rechazo y empate (consenso simple)
-
-Las siguientes rondas reutilizan el clúster ya levantado (sin `-StartCluster`):
+2. Sin `-StartCluster`, reutiliza el clúster para probar rechazo y empate:
 
 ```powershell
 ./scripts/bft/run-bft.ps1 -N 4 -HonestPattern AllNO -RoundId DEMO-2
 ./scripts/bft/run-bft.ps1 -N 4 -HonestPattern Split -RoundId DEMO-3
 ```
 
-- `AllNO` → `RECHAZADA` (`NO=4`).
-- `Split` → nodos impares votan NO y pares SI: empate 2–2 → `SIN_CONSENSO`.
-
-### Paso 3 — Un nodo bizantino (f = 1)
+3. Ejecuta una ronda con un nodo bizantino:
 
 ```powershell
 ./scripts/bft/run-bft.ps1 -N 4 -ByzantineIds 1 -HonestPattern AllSI -RoundId DEMO-4
 ```
 
-En la línea `EMITTER node=1` se ve que el nodo 1 envía **SI a unos destinatarios y NO a otros**.
-El coordinador lo detecta: `equivocation=1`. En modo reforzado se excluye (`excluded=1`) y los 3
-honestos siguen alcanzando el umbral Q=3 → `APROBADA`. N=4 ≥ 3·1+1, la condición se cumple.
+El nodo `1` envía votos distintos según el destinatario. La línea `EMITTER node=1` muestra los votos por destinatario y el resultado reforzado excluye al emisor contradictorio.
 
-### Paso 4 — Dos nodos bizantinos (f = 2, fuera del límite)
+4. Ejecuta rondas con dos nodos bizantinos, fuera del límite N ≥ 3f + 1 para N=4:
 
 ```powershell
 ./scripts/bft/run-bft.ps1 -N 4 -ByzantineIds 1,2 -HonestPattern Split -RoundId DEMO-5
@@ -166,30 +175,17 @@ honestos siguen alcanzando el umbral Q=3 → `APROBADA`. N=4 ≥ 3·1+1, la cond
 ./scripts/bft/run-bft.ps1 -N 4 -ByzantineIds 1,2 -HonestPattern AllNO -RoundId DEMO-7
 ```
 
-Con N=4 y f=2 **no** se cumple N ≥ 3f+1 (haría falta N=7). Se detectan ambos emisores
-(`equivocation=1,2`), pero solo quedan 2 honestos y el modo reforzado no alcanza Q=3 → `SIN_CONSENSO`.
-Según los votos contradictorios que llegan al coordinador, la mayoría simple puede **aprobar
-engañada** (ejemplo real: ronda `S03-R1` de la matriz, simple `APROBADA` vs reforzado `SIN_CONSENSO`).
-El resultado depende del ID de ronda; no se fuerza.
-
-### Paso 5 — Tabla comparativa de las rondas
-
-Mientras el clúster sigue levantado, `bft-summary.ps1` consulta (solo GET) las rondas ya ejecutadas:
+5. Consulta la tabla comparativa de las rondas ejecutadas:
 
 ```powershell
 ./scripts/bft/bft-summary.ps1 -N 4 -ByzantineIds 1,2 -RoundIds DEMO-5,DEMO-6,DEMO-7 -Scenario DEMO-f2
 ```
 
-Muestra por ronda: contradicciones detectadas, decisión simple (q) y reforzada (Q), si ambas coinciden
-(`IGUAL`), si una no decide (`UNA_SIN_DECISION`) o si se contradicen (`INCOMPATIBLES`), y el acuerdo
-entre honestos. `-ByzantineIds` solo sirve para saber qué nodos son honestos al medir el acuerdo;
-el algoritmo nunca recibe esa lista.
+`-ByzantineIds` en el resumen se usa para identificar qué nodos son honestos al calcular el acuerdo; el algoritmo no recibe esa lista.
 
----
+### 5.2 Demostración con N = 7
 
-## 5. Demostración con N = 7
-
-Hay que reiniciar el clúster con 7 nodos (el coordinador pasa a ser el nodo 7):
+Reinicia el clúster con 7 nodos; el coordinador pasa a ser el nodo `7`:
 
 ```powershell
 ./scripts/bft/run-bft.ps1 -N 7 -ByzantineIds 1,2 -HonestPattern AllSI -RoundId DEMO7-1 -StartCluster
@@ -197,160 +193,163 @@ Hay que reiniciar el clúster con 7 nodos (el coordinador pasa a ser el nodo 7):
 ./scripts/bft/bft-summary.ps1 -N 7 -ByzantineIds 1,2 -RoundIds DEMO7-1,DEMO7-2 -Scenario DEMO7-f2
 ```
 
-Con N=7 y f=2 sí se cumple N ≥ 3f+1 (7 ≥ 7): se excluyen los 2 bizantinos, los 5 honestos
-coincidentes alcanzan Q=5 y todos los honestos acuerdan la decisión publicada.
+Con `N=7` y `f=2` se cumple `7 ≥ 3·2+1`. Los emisores contradictorios se excluyen y los honestos alcanzan el umbral reforzado.
 
----
+### 5.3 Matriz completa de evaluación
 
-## 6. Evaluación completa (6 escenarios × 3 rondas)
-
-Un solo comando ejecuta todo, imprime la tabla de cada escenario y **apaga** el clúster al terminar
-(tarda varios minutos porque reconstruye al pasar de N=4 a N=7):
+Ejecuta los seis escenarios con tres rondas cada uno, imprime la comparación de cada escenario y apaga el clúster al terminar:
 
 ```powershell
 ./scripts/bft/run-bft-matrix.ps1
 ```
 
-| Escenario | N | Bizantinos | N ≥ 3f+1 | q simple | Q reforzado |
-|---|---:|---|---|---:|---:|
-| S01 | 4 | — | Sí | 3 | 3 |
-| S02 | 4 | 1 | Sí | 3 | 3 |
-| S03 | 4 | 1, 2 | **No** | 3 | 3 |
-| S04 | 7 | — | Sí | 4 | 5 |
-| S05 | 7 | 1 | Sí | 4 | 5 |
-| S06 | 7 | 1, 2 | Sí | 4 | 5 |
-
-Variantes:
+Para ejecutar solo algunos escenarios o mantener el clúster encendido:
 
 ```powershell
-./scripts/bft/run-bft-matrix.ps1 -Only S03            # un escenario
-./scripts/bft/run-bft-matrix.ps1 -Only S03,S06 -KeepRunning   # sin apagar al final
+./scripts/bft/run-bft-matrix.ps1 -Only S03
+./scripts/bft/run-bft-matrix.ps1 -Only S03,S06 -KeepRunning
 ```
 
----
+El cambio entre N=4 y N=7 reconstruye el clúster; la matriz completa tarda varios minutos.
 
-## 7. Cómo leer la salida de `run-bft.ps1`
-
-| Línea | Significado |
-|---|---|
-| `BFT round=… N=… f=… coordinator=… Bully=stable` | Parámetros de la ronda; el clúster convergió en el coordinador. |
-| `EMITTER node=X … votes=1:SI,2:NO,…` | Lo que el nodo X envió a cada destinatario. Un bizantino muestra votos distintos; un honesto, todos iguales. |
-| `SIMPLE …` | Mayoría estricta `q = floor(N/2)+1` sobre los votos que recibió el coordinador. |
-| `REINFORCED …` | Modo reforzado: `F = floor((N-1)/3)`, `Q = floor((N+F)/2)+1`, excluyendo los emisores contradictorios (`excluded=`). |
-| `equivocation=…` | Emisores con votos contradictorios detectados al comparar las vistas de todos los receptores. |
-| `missing=…`, `timeout=…` | Votos que no llegaron antes del límite de espera (750 ms en el script). |
-| `N>=3f+1(f_real=…)` | Si N cumple la condición con el número real de bizantinos de la ronda. |
-| `VIEW receiver=Y [1:SI,2:NO,…]` | Lo que recibió el nodo Y de cada emisor. Comparar receptores muestra la contradicción. |
-| `NODE node=Y tentative=… published=…` | Decisión local tentativa del nodo Y (con sus propios votos) y la decisión publicada por el coordinador. |
-
-Decisiones posibles: `APROBADA`, `RECHAZADA` o `SIN_CONSENSO` (ninguna opción alcanza el umbral;
-**no** es un acuerdo exitoso).
-
-### Parámetros de `run-bft.ps1`
+### 5.4 Parámetros de `run-bft.ps1`
 
 | Parámetro | Valores | Descripción |
 |---|---|---|
-| `-N` | `4` o `7` | Número de nodos participantes. El coordinador es el nodo N. |
-| `-ByzantineIds` | p. ej. `1` o `1,2` | Hasta 2 IDs, distintos y menores que N (el coordinador siempre es honesto). |
-| `-HonestPattern` | `AllSI`, `AllNO`, `Split`, `Alternating` | Votos de los honestos: todos SI, todos NO, pares SI/impares NO, o alternado según la ronda. |
-| `-RoundId` | texto | ID de ronda. **Usar uno nuevo en cada ejecución**: si se repite, los votos se acumulan en la misma ronda. |
-| `-StartCluster` | switch | Reinicia y construye el clúster de N nodos antes de votar. |
+| `-N` | `4` o `7` | Número de nodos participantes. El coordinador es el nodo `N`. |
+| `-ByzantineIds` | p. ej. `1` o `1,2` | Hasta 2 IDs distintos y menores que `N`; el coordinador es honesto. |
+| `-HonestPattern` | `AllSI`, `AllNO`, `Split`, `Alternating` | Votos de los nodos honestos: todos `SI`, todos `NO`, pares `SI`/impares `NO`, o alternado según la ronda. |
+| `-RoundId` | Texto único | Identificador de la ronda. Usa un valor nuevo en cada ejecución; repetirlo acumula votos en la misma ronda. |
+| `-StartCluster` | Switch | Reinicia y construye el clúster de `N` nodos antes de votar. |
 
-El patrón bizantino es determinista: cada bizantino envía SI o NO según la paridad de
-`destinatario + suma de caracteres del RoundId`, así que la misma ronda se reproduce igual.
+Los nodos bizantinos envían `SI` o `NO` de forma determinista según la paridad de `destinatario + suma de caracteres del RoundId`; la misma ronda se reproduce igual.
 
----
+### 5.5 Logs y API de los nodos
 
-## 8. Ver la comunicación en los logs de Docker
+Cada nodo `k` (de `1` a `N`) escucha en `http://localhost:809k`:
+
+- `8091`: nodo 1; `8092`: nodo 2; …; `8097`: nodo 7.
+
+Ver los contenedores y el estado Bully de cada nodo:
+
+```powershell
+docker ps --filter name=ape11-bft
+1..4 | ForEach-Object { Invoke-RestMethod "http://localhost:809$_/api/coordinator/status" } | Format-Table nodeId,coordinatorId,coordinatorName,electionInProgress
+```
+
+Consulta los mensajes de consenso en los logs:
 
 ```powershell
 docker logs ape11-bft-coordinator-4 2>&1 | Select-String 'BFT (RECEIVE|DECISION)'
 docker logs ape11-bft-coordinator-1 2>&1 | Select-String 'BFT SEND'
 ```
 
-- `BFT SEND round=… sender=… recipient=… vote=…` — envío real entre contenedores.
-- `BFT RECEIVE … result=ACCEPTED | DUPLICATE | CONTRADICTION` — validación en el receptor.
-- `BFT DECISION … equivocators=[…] result=…` — decisión del coordinador.
+| Línea de log | Significado |
+|---|---|
+| `BFT SEND round=… sender=… recipient=… vote=…` | Envío real entre contenedores. |
+| `BFT RECEIVE … result=ACCEPTED`, `DUPLICATE` o `CONTRADICTION` | Validación en el receptor. |
+| `BFT DECISION … equivocators=[…] result=…` | Decisión calculada por el coordinador. |
 
----
-
-## 9. API REST del nodo (consultas manuales)
-
-Puertos: nodo *k* → `http://localhost:809k` (k = 1…7).
+### 5.6 API REST del nodo
 
 | Método | Ruta | Uso |
 |---|---|---|
-| GET | `/api/coordinator/status` | Estado Bully del nodo. |
-| POST | `/api/bft/emit` | El nodo envía su voto a cada destinatario (`VotePlan`). |
-| POST | `/api/bft/receive` | Recepción de un voto (`VoteMessage`); devuelve ACCEPTED/DUPLICATE/CONTRADICTION. |
-| GET | `/api/bft/round/{id}?participants=N` | Vista local del nodo: votos recibidos, decisión tentativa y publicada. |
-| POST | `/api/bft/decide` | Solo en el coordinador: `{"roundId","participants","mode":"simple|reinforced","timeoutMs"}`. |
-| POST | `/api/bft/round/{id}/publish` | Registra en el nodo la decisión publicada por el coordinador. |
+| `GET` | `/api/coordinator/status` | Estado Bully del nodo. |
+| `POST` | `/api/bft/emit` | El nodo envía su voto a cada destinatario (`VotePlan`). |
+| `POST` | `/api/bft/receive` | Recepción de un voto (`VoteMessage`); responde `ACCEPTED`, `DUPLICATE` o `CONTRADICTION`. |
+| `GET` | `/api/bft/round/{id}?participants=N` | Vista local del nodo: votos recibidos, decisión tentativa y publicada. |
+| `POST` | `/api/bft/decide` | Solo en el coordinador: `{"roundId","participants","mode","timeoutMs"}`; `mode` admite `simple` o `reinforced`. |
+| `POST` | `/api/bft/round/{id}/publish` | Registra en el nodo la decisión publicada por el coordinador. |
 
-Ejemplo, vista del nodo 2 para la ronda `DEMO-5`:
+Ejemplo de consulta de la vista del nodo 2 para la ronda `DEMO-5`:
 
 ```powershell
 Invoke-RestMethod 'http://localhost:8092/api/bft/round/DEMO-5?participants=4' | ConvertTo-Json -Depth 6
 ```
 
-Los datos inválidos (voto distinto de SI/NO, emisor desconocido, destinatario equivocado, otra
-propuesta, ronda vacía) se rechazan con **HTTP 400**; pedir una decisión a un nodo que no es el
-coordinador estable devuelve **HTTP 409**.
+Los datos inválidos (voto distinto de `SI`/`NO`, emisor desconocido, destinatario equivocado, otra propuesta o ronda vacía) se rechazan con HTTP `400`. Pedir una decisión a un nodo que no es el coordinador estable responde HTTP `409`.
 
----
+## 6. Verificación
 
-## 10. Pruebas unitarias
+### 6.1 Resultados esperados
 
-Se ejecutan automáticamente en cada `docker compose … --build` (el Dockerfile corre `mvn package`).
-Para lanzarlas por separado sin generar archivos en el proyecto:
+En `DEMO-1` con `N=4` y patrón `AllSI`, la salida incluye:
+
+```text
+BFT round=DEMO-1 N=4 f=0 coordinator=4 Bully=stable
+SIMPLE round=DEMO-1 coordinator=4 N=4 q=3 SI=4 NO=0 missing=0 equivocation= excluded= decision=APROBADA timeout=False N>=3f+1(f_real=0)=True
+REINFORCED round=DEMO-1 coordinator=4 N=4 q=3 SI=4 NO=0 missing=0 equivocation= excluded= decision=APROBADA timeout=False N>=3f+1(f_real=0)=True
+NODE node=1 tentative=APROBADA published=APROBADA
+```
+
+Otros resultados esperados:
+
+- `AllNO` termina en `decision=RECHAZADA`.
+- `Split` con 4 nodos honestos produce empate 2–2 y `decision=SIN_CONSENSO`.
+- En `DEMO-4` con el nodo `1` bizantino, la línea del emisor muestra votos distintos, `equivocation=1`, `excluded=1` y la decisión reforzada es `APROBADA`.
+- En las rondas `DEMO-5` a `DEMO-7` con dos bizantinos y N=4, `equivocation` incluye `1,2`; el modo reforzado no alcanza `Q=3` y devuelve `SIN_CONSENSO`.
+- En N=7 con dos bizantinos, los honestos alcanzan el umbral reforzado y publican una decisión coincidente.
+- `bft-summary.ps1` muestra por ronda las contradicciones, la decisión simple (`q`), la reforzada (`Q`), su coincidencia (`IGUAL`, `UNA_SIN_DECISION` o `INCOMPATIBLES`) y el acuerdo entre honestos.
+
+Estados de decisión: `APROBADA`, `RECHAZADA` o `SIN_CONSENSO`.
+
+### 6.2 Pruebas unitarias del nodo coordinador
+
+La imagen se construye con `mvn package`, que ejecuta las pruebas. Para ejecutarlas por separado sin generar archivos en el proyecto:
 
 ```powershell
 docker run --rm -v "${PWD}/services/coordinator-node:/src:ro" maven:3.9.9-eclipse-temurin-21 sh -c "cp -r /src /app && cd /app && mvn -q -B test"
 ```
 
-Cubren: SI, NO, empate 2–2, duplicados, votos distintos de honestos (no son contradicción),
-aislamiento de rondas, timeout, detección y exclusión de contradicciones, vistas locales divergentes,
-umbrales q/Q para N=4 y N=7, y rechazo de parámetros inválidos.
+Las pruebas cubren: votos `SI` y `NO`, empate 2–2, duplicados, votos distintos de nodos honestos (no son contradicción), aislamiento de rondas, timeout, detección y exclusión de contradicciones, vistas locales divergentes, umbrales `q`/`Q` para N=4 y N=7, y rechazo de parámetros inválidos.
 
----
+### 6.3 Apagado del clúster
 
-## 11. Apagar
-
-Detiene y elimina **solo** los contenedores y la red de esta práctica (sin `-v`, no borra volúmenes):
+Detiene y elimina solo los contenedores y la red de esta práctica, sin borrar volúmenes:
 
 ```powershell
 docker compose -p ape11-bft --profile seven -f distributed/coordinator-cluster.yml -f ape11-network.yml down
 ```
 
----
+Desde Bash en Linux Mint, ejecuta el mismo comando dentro de `pwsh` o tras salir de `pwsh` usando `docker compose` con los mismos argumentos.
 
-## 12. Problemas frecuentes
+## 7. Estructura del proyecto
 
-| Síntoma | Solución |
+```text
+APE11/
+├── README.md
+└── proyecto/
+    ├── README.md
+    ├── .env.example
+    ├── docker-compose.yml
+    ├── compose.full.yml
+    ├── ape11-network.yml
+    ├── distributed/
+    │   ├── README.md
+    │   ├── coordinator-cluster.yml
+    │   ├── pc1.yml
+    │   ├── pc2.yml
+    │   ├── pc3.yml
+    │   └── pc4.yml
+    ├── scripts/bft/
+    │   ├── run-bft.ps1
+    │   ├── run-bft-matrix.ps1
+    │   └── bft-summary.ps1
+    ├── services/
+    │   ├── coordinator-node/
+    │   ├── api-gateway/
+    │   ├── autenticacion-service/
+    │   ├── usuario-service/
+    │   ├── votacion-service/
+    │   └── resultados-service/
+    └── frontend/
+```
+
+| Archivo | Función |
 |---|---|
-| `no se puede cargar … porque la ejecución de scripts está deshabilitada` (Windows) | Ejecutar `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` en la misma ventana. |
-| `pwsh: command not found` (Linux) | Instalar PowerShell 7 (sección 3.2). |
-| `permission denied` al usar Docker (Linux) | Ejecutar `sudo usermod -aG docker $USER`, cerrar la sesión y volver a entrar. |
-| Error de sintaxis al ejecutar un `.ps1` (Linux) | El comando se escribió en Bash: abrir `pwsh` primero. |
-| `Bully cluster did not converge to node N` | Comprobar `docker ps --filter name=ape11-bft`; si faltan nodos, repetir con `-StartCluster`. Para N=7 usar siempre `-N 7 -StartCluster` al cambiar desde N=4. |
-| `port is already allocated` | Otro programa usa 8091–8097: liberarlo o detenerlo antes de levantar el clúster. |
-| Error de conexión a Docker | Windows: abrir Docker Desktop y esperar a que indique "Engine running". Linux: `sudo systemctl start docker`. |
-| Resultados extraños en una ronda | Usar un `-RoundId` nuevo; repetir un ID mezcla los votos de ambas ejecuciones. |
-| El primer `-StartCluster` tarda mucho | Normal: descarga imágenes y dependencias Maven y ejecuta las pruebas en el build. |
-
----
-
-## 13. Alcance y limitaciones
-
-- Es un **mecanismo didáctico**, no PBFT completo: la agregación es centralizada en el coordinador
-  Bully y las identidades de los nodos no están autenticadas (no hay firmas).
-- El umbral reforzado por sí solo no garantiza consenso BFT; fuera de N ≥ 3f+1 un resultado
-  correcto puede ser casual.
-- El coordinador se supone honesto y estable durante las rondas. La elección Bully original se
-  corrigió para que N=7 converja al arrancar: la elección inicial empieza cuando el servidor HTTP del
-  nodo ya acepta peticiones, un nodo rechaza anuncios de un coordinador con ID menor que el suyo (y el
-  nodo más alto se vuelve a anunciar), el coordinador reenvía su anuncio a nodos que arrancan tarde y lo
-  repite cada 10 s, y un nodo sin anuncio reintenta la elección. No hay detección automática de la
-  caída del coordinador.
-- Proyecto base: rama `jasiel-dev`, commit `03d32d69740437dc9002f40f8d469c21ba753a65` ("Parte one")
-  del repositorio `Proyecto_U1_SistemasDistribuidos`.
+| `scripts/bft/run-bft.ps1` | Detiene/inicia el clúster, ejecuta una ronda BFT y muestra emisores, vistas y decisiones. |
+| `scripts/bft/run-bft-matrix.ps1` | Ejecuta los seis escenarios de la matriz y su resumen. |
+| `scripts/bft/bft-summary.ps1` | Resume rondas ya ejecutadas por API REST. |
+| `distributed/coordinator-cluster.yml` | Define los nodos coordinadores 1 a 4. |
+| `ape11-network.yml` | Superpone la red, nombres e imagen del clúster BFT y los nodos 5 a 7. |
+| `services/coordinator-node/` | Servicio Spring Boot con Bully, consenso BFT y pruebas. |
