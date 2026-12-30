@@ -2,166 +2,276 @@
 
 [← Volver al portafolio](../../README.md)
 
-## En qué se basa la práctica
+## Descripción
 
 Simulación de una flota de vehículos que envía telemetría por **MQTT**:
 
-- **Simuladores de sensores** publican cada 5 s, para `vehiculo_01`, `vehiculo_02` y `vehiculo_03`,
-  datos de **GPS** (latitud, longitud, velocidad), **temperatura** y **nivel de combustible**.
-- Un **broker Mosquitto** (en Docker) distribuye los mensajes.
-- Un **suscriptor** guarda cada lectura en una base **SQLite** (`telemetria.db`) y muestra **alertas**
-  cuando la temperatura supera 4 °C o el combustible baja de 20 %.
+- Dos simuladores publican cada 5 segundos, para `vehiculo_01`, `vehiculo_02` y `vehiculo_03`, datos de **GPS** (`lat`, `lng`, `speed`), **temperatura** (`temperature`, `unit`) y **combustible** (`fuel_level`, `unit`).
+- Cada simulador etiqueta sus mensajes con su origen (`laptop_origen`: `Laptop1` o `Valverde`).
+- Un broker **Mosquitto** en Docker distribuye los mensajes.
+- Un suscriptor guarda cada lectura en la base **SQLite** `telemetria.db` y muestra alertas cuando la temperatura supera 4 °C o el combustible baja de 20 %.
+- El `docker-compose.yml` también levanta **RabbitMQ** con su consola de administración para la práctica de mensajería.
 
-El `docker-compose.yml` también levanta **RabbitMQ** (con consola web), pero ninguno de los scripts
-actuales lo utiliza.
+Los topics tienen la forma `flota/<vehiculo>/<sensor>` y el suscriptor usa las suscripciones `flota/+/gps`, `flota/+/temperatura` y `flota/+/combustible`.
 
 ## Estructura
 
+```text
+APE5/
+├── README.md
+├── requirements.txt
+├── docker-compose.yml
+├── mosquitto/
+│   └── config/mosquitto.conf
+├── sensor_simulador.py
+├── puente_mqtt_rabbit.py
+└── suscriptor_sqlite.py
+```
+
 | Archivo | Función |
 |---|---|
-| `docker-compose.yml` | Broker Mosquitto (1883, 9001) y RabbitMQ (5672, consola 15672). |
-| `mosquitto/config/mosquitto.conf` | Listener 1883, acceso anónimo y persistencia. |
-| `sensor_simulador.py` | Simulador de sensores; topics `flota/<vehiculo>/<sensor>`. |
-| `puente_mqtt_rabbit.py` | Segundo simulador (laptop `Valverde`); topics `flota/Valverde/<vehiculo>/<sensor>`. Pese al nombre, solo publica en MQTT. |
-| `suscriptor_sqlite.py` | Se suscribe a `flota/+/gps`, `flota/+/temperatura`, `flota/+/combustible` y guarda en SQLite. |
-
-Tablas de `telemetria.db`: `gps_data`, `temp_data` y `fuel_data`.
+| `docker-compose.yml` | Mosquitto (1883, 9001) y RabbitMQ (5672, consola 15672). |
+| `mosquitto/config/mosquitto.conf` | Listener 1883 con acceso anónimo y persistencia. |
+| `sensor_simulador.py` | Simulador principal; origen `Laptop1`. |
+| `puente_mqtt_rabbit.py` | Segundo simulador; origen `Valverde` y topics `flota/<vehiculo>/<sensor>`. |
+| `suscriptor_sqlite.py` | Suscriptor MQTT que crea y llena `telemetria.db`. |
 
 ## Requisitos
 
-- Docker con Docker Compose en la computadora servidor.
-- Python 3.8 o superior y `paho-mqtt` 2.x en cada computadora que ejecute scripts.
-- Puertos 1883, 5672, 9001 y 15672 libres en el servidor.
-
-La APE 6 usa los mismos puertos y nombres de contenedor, así que no se pueden ejecutar a la vez.
+- Docker Engine con Docker Compose v2.
+- Python 3.10 o superior con `venv` y `pip`.
+- Dependencia de Python: `paho-mqtt` 2.x (incluida en `requirements.txt`).
+- Git.
+- Puertos `1883`, `9001`, `5672` y `15672` libres. La APE 6 usa los mismos puertos; ejecuta una de las dos prácticas a la vez.
 
 ## Instalación
 
-### Linux
-
-Instala Docker con la [guía oficial de tu distribución](https://docs.docker.com/engine/install/). En Ubuntu también puedes usar:
+### Linux Mint
 
 ```bash
 sudo apt update
-sudo apt install -y docker.io docker-compose-v2
-```
-
-Luego, en Debian o Ubuntu:
-
-```bash
-sudo apt install -y git python3 python3-venv
+sudo apt install -y git python3 python3-venv python3-pip docker.io docker-compose-v2
+sudo systemctl enable --now docker
+sudo usermod -aG docker "$USER"
 git clone https://github.com/Aree17/Sistemas-Distribuidos.git
 cd "Sistemas-Distribuidos/Unidad 1/APE5"
 python3 -m venv venv
 source venv/bin/activate
-pip install "paho-mqtt>=2.0"
+pip install -r requirements.txt
 ```
 
-Activa el entorno con `source venv/bin/activate` en cada terminal nueva.
+Cierra la sesión y vuelve a entrar después de `usermod` para aplicar el grupo `docker`. En cada terminal nueva activa el entorno con `source venv/bin/activate`.
 
-### Windows
-
-En PowerShell:
+### Windows PowerShell
 
 ```powershell
-winget install --id Docker.DockerDesktop -e
-winget install --id Python.Python.3.13 -e
-winget install --id Git.Git -e
-```
-
-Abre Docker Desktop y espera a que indique "Engine running". Cierra PowerShell, abre una ventana nueva y ejecuta:
-
-```powershell
+winget install --id Git.Git -e --source winget
+winget install --id Python.Python.3.13 -e --source winget
+winget install --id Docker.DockerDesktop -e --source winget
 git clone https://github.com/Aree17/Sistemas-Distribuidos.git
-cd "Sistemas-Distribuidos/Unidad 1/APE5"
+cd "Sistemas-Distribuidos\Unidad 1\APE5"
 python -m venv venv
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-venv/Scripts/Activate.ps1
-pip install "paho-mqtt>=2.0"
+.\venv\Scripts\Activate.ps1
+pip install -r requirements.txt
 ```
 
-En cada terminal nueva, repite las líneas de `Set-ExecutionPolicy` y `Activate.ps1`.
+Abre Docker Desktop y espera hasta que muestre **Engine running**. En cada terminal nueva repite `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` y `.\venv\Scripts\Activate.ps1`.
 
-## Ejecución
+## Ejecución en una sola computadora
 
-Los ejemplos usan los comandos de Linux. **En Windows, escribe `python` en lugar de `python3` y quita `sudo`**; lo demás es igual.
+Abre una terminal por script en `Unidad 1/APE5` y activa el entorno virtual en cada terminal de Python.
 
-### Paso 1: levantar los brokers
+### Paso 1 — Levantar los brokers
+
+Linux Mint:
 
 ```bash
-sudo docker compose up -d
-sudo docker compose ps
+docker compose up -d
+docker compose ps
 ```
 
-La consola de RabbitMQ queda en <http://localhost:15672>, con usuario y contraseña `guest`.
+Windows PowerShell:
 
-### Paso 2: iniciar el suscriptor
+```powershell
+docker compose up -d
+docker compose ps
+```
 
-En la computadora servidor:
+Deben aparecer los servicios `mosquitto` y `rabbitmq` en estado `running`. La consola web de RabbitMQ está en <http://localhost:15672> con usuario y contraseña `guest`.
+
+### Paso 2 — Iniciar el suscriptor
+
+Linux Mint:
 
 ```bash
 python3 suscriptor_sqlite.py
 ```
 
-Salida esperada: `Base de datos inicializada.` y `Suscripción exitosa a los topics de la flota.`
+Windows PowerShell:
 
-### Paso 3: configurar la IP del broker
+```powershell
+python suscriptor_sqlite.py
+```
 
-Si todo se ejecuta en una sola computadora, no cambies nada: los scripts usan `localhost`.
+Salida esperada:
 
-Si los simuladores están en otra computadora:
+```text
+Base de datos inicializada.
+Suscriptor conectado al broker (rc=...)
+Suscripción exitosa a los topics de la flota.
+```
 
-1. En la computadora que ejecuta Mosquitto, obtén su IP:
+### Paso 3 — Ejecutar el simulador principal
 
-   - Linux: `hostname -I`
-   - Windows: `ipconfig` (dirección IPv4)
+En otra terminal con el entorno activo.
 
-   Si aparecen varias, usa la de la red Wi-Fi o Ethernet que comparten los equipos.
-
-2. En la computadora del simulador, escribe esa IP al inicio del script:
-
-   ```python
-   BROKER_HOST = "IP_DEL_SERVIDOR"
-   ```
-
-3. Cambia `LAPTOP_ORIGEN` por un nombre que identifique a ese equipo.
-
-No subas al repositorio las IP de tus equipos.
-
-### Paso 4: ejecutar un simulador
+Linux Mint:
 
 ```bash
 python3 sensor_simulador.py
 ```
 
-Imprime `3 mensajes publicados para vehiculo_01` y pasa a otro vehículo cada 5 segundos.
+Windows PowerShell:
 
-El segundo simulador se ejecuta con `python3 puente_mqtt_rabbit.py`. Publica en topics de cuatro niveles, como `flota/Valverde/vehiculo_01/gps`, que no coinciden con las suscripciones `flota/+/gps`. Por eso, el suscriptor no guarda esos mensajes.
+```powershell
+python sensor_simulador.py
+```
 
-### Paso 5: verificar los datos
+El simulador publica los datos de cada vehículo y avanza al siguiente cada 5 segundos.
+
+### Paso 4 — Ejecutar el segundo simulador
+
+En otra terminal con el entorno activo.
+
+Linux Mint:
+
+```bash
+python3 puente_mqtt_rabbit.py
+```
+
+Windows PowerShell:
+
+```powershell
+python puente_mqtt_rabbit.py
+```
+
+Este simulador publica en los mismos topics `flota/<vehiculo>/<sensor>` con `laptop_origen` igual a `Valverde`; el suscriptor guarda sus mensajes en la misma base SQLite.
+
+### Paso 5 — Verificar los datos
+
+Espera al menos 10 segundos desde el inicio de los simuladores y consulta los conteos de la base.
+
+Linux Mint:
 
 ```bash
 python3 -c "import sqlite3; c=sqlite3.connect('telemetria.db'); [print(t, c.execute(f'select count(*) from {t}').fetchone()[0]) for t in ('gps_data','temp_data','fuel_data')]"
 ```
 
-Para ver los mensajes MQTT en vivo:
+Windows PowerShell:
 
-```bash
-sudo docker exec -it mosquitto_broker mosquitto_sub -t "flota/#" -v
+```powershell
+python -c "import sqlite3; c=sqlite3.connect('telemetria.db'); [print(t, c.execute(f'select count(*) from {t}').fetchone()[0]) for t in ('gps_data','temp_data','fuel_data')]"
 ```
 
-### Detener
+Resultado esperado: los tres conteos son mayores que cero y aumentan mientras los simuladores siguen publicando.
 
-Presiona `Ctrl+C` en cada script y, en el servidor, ejecuta:
+Para observar los mensajes MQTT en directo abre otra terminal en `Unidad 1/APE5`:
+
+Linux Mint:
 
 ```bash
-sudo docker compose down
+docker compose exec mosquitto mosquitto_sub -t "flota/#" -v
 ```
 
-## Problemas frecuentes
+Windows PowerShell:
 
-| Síntoma | Solución |
-|---|---|
-| `Connection refused` o tiempo de espera agotado | Comprueba `BROKER_HOST`, los contenedores y el firewall. Linux: `sudo ufw allow 1883/tcp`. Windows, como administrador: `New-NetFirewallRule -DisplayName 'MQTT' -Direction Inbound -Action Allow -Protocol TCP -LocalPort 1883 -Profile Private`. |
-| Windows: Docker no responde | Abre Docker Desktop y espera a que indique "Engine running". |
-| El nombre `mosquitto_broker` ya está en uso | Ejecuta `sudo docker compose down` en la carpeta de la APE 6. |
+```powershell
+docker compose exec mosquitto mosquitto_sub -t "flota/#" -v
+```
+
+Se muestran líneas con topics como `flota/vehiculo_01/gps`, `flota/vehiculo_02/temperatura` y `flota/vehiculo_03/combustible`, con el JSON de cada lectura. Pulsa `Ctrl+C` para cerrar la suscripción de comprobación.
+
+Cuando una lectura supera 4 °C o baja de 20 % de combustible, el suscriptor imprime una línea `ALERTA:` en su terminal.
+
+## Uso entre computadoras
+
+El broker y el suscriptor pueden ejecutarse en una computadora servidor; los simuladores pueden ejecutarse en otros equipos de la misma red local.
+
+1. En el servidor, obten la dirección IPv4 de la interfaz Wi-Fi o Ethernet:
+
+Linux Mint:
+
+```bash
+hostname -I
+```
+
+Windows PowerShell:
+
+```powershell
+ipconfig
+```
+
+2. En la computadora del simulador, define `MQTT_HOST` con la IP del servidor antes de iniciar el script.
+
+Linux Mint:
+
+```bash
+export MQTT_HOST="IP_DEL_SERVIDOR"
+python3 sensor_simulador.py
+```
+
+Windows PowerShell:
+
+```powershell
+$env:MQTT_HOST = "IP_DEL_SERVIDOR"
+python sensor_simulador.py
+```
+
+3. Variables opcionales disponibles en los scripts:
+
+| Variable | Valor por defecto | Uso |
+|---|---|---|
+| `MQTT_HOST` | `localhost` | IP o nombre del broker Mosquitto. |
+| `MQTT_PORT` | `1883` | Puerto MQTT. |
+| `LAPTOP_ORIGEN` | `Laptop1` o `Valverde` | Etiqueta de origen del simulador. |
+| `TELEMETRIA_DB` | `telemetria.db` | Ruta de la base SQLite del suscriptor. |
+
+4. Si el firewall del servidor bloquea la conexión, permite el puerto `1883` en la red privada.
+
+Linux Mint:
+
+```bash
+sudo ufw allow 1883/tcp
+```
+
+Windows PowerShell (como administrador):
+
+```powershell
+New-NetFirewallRule -DisplayName "APE5 MQTT" -Direction Inbound -Action Allow -Protocol TCP -LocalPort 1883 -Profile Private
+```
+
+No publiques direcciones IP privadas en el repositorio. Usa esta configuración en una red local de confianza.
+
+## Detención y limpieza
+
+1. Pulsa `Ctrl+C` en las terminales de `sensor_simulador.py`, `puente_mqtt_rabbit.py` y `suscriptor_sqlite.py`.
+2. Detén los contenedores desde `Unidad 1/APE5`:
+
+```bash
+docker compose down
+```
+
+3. Para repetir la práctica con una base vacía elimina `telemetria.db`.
+
+Linux Mint:
+
+```bash
+rm -f telemetria.db
+```
+
+Windows PowerShell:
+
+```powershell
+Remove-Item telemetria.db -ErrorAction SilentlyContinue
+```

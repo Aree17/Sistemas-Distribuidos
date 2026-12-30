@@ -1,10 +1,11 @@
 import json
+import os
 import sqlite3
 import paho.mqtt.client as mqtt
 
-BROKER = "localhost"
-PUERTO = 1883
-DB_NAME = "telemetria.db"
+BROKER = os.getenv("MQTT_HOST", "localhost")
+PUERTO = int(os.getenv("MQTT_PORT", "1883"))
+DB_NAME = os.getenv("TELEMETRIA_DB", "telemetria.db")
 
 def inicializar_db():
     conn = sqlite3.connect(DB_NAME)

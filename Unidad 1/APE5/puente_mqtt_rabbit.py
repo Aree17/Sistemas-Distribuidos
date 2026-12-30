@@ -1,16 +1,17 @@
 import json
+import os
 import time
 import random
 import datetime
 import paho.mqtt.client as mqtt
 
 # IP de la computadora donde se ejecuta Mosquitto (ver README.md)
-BROKER_HOST = "localhost"
+BROKER_HOST = os.getenv("MQTT_HOST", "localhost")
 BROKER = BROKER_HOST
-PUERTO = 1883
+PUERTO = int(os.getenv("MQTT_PORT", "1883"))
 
 # Etiqueta única que identifica esta laptop
-LAPTOP_ORIGEN = "Valverde"
+LAPTOP_ORIGEN = os.getenv("LAPTOP_ORIGEN", "Valverde")
 
 VEHICULOS = ["vehiculo_01", "vehiculo_02", "vehiculo_03"]
 
@@ -60,7 +61,7 @@ def main():
                     "timestamp": timestamp,
                     **simular_gps()
                 }
-                client.publish(f"flota/{LAPTOP_ORIGEN}/{vehiculo}/gps", json.dumps(datos_gps), qos=1)
+                client.publish(f"flota/{vehiculo}/gps", json.dumps(datos_gps), qos=1)
 
                 datos_temp = {
                     "laptop_origen": LAPTOP_ORIGEN,
@@ -68,7 +69,7 @@ def main():
                     "timestamp": timestamp,
                     **simular_temperatura()
                 }
-                client.publish(f"flota/{LAPTOP_ORIGEN}/{vehiculo}/temperatura", json.dumps(datos_temp), qos=1)
+                client.publish(f"flota/{vehiculo}/temperatura", json.dumps(datos_temp), qos=1)
 
                 datos_fuel = {
                     "laptop_origen": LAPTOP_ORIGEN,
@@ -76,7 +77,7 @@ def main():
                     "timestamp": timestamp,
                     **simular_combustible()
                 }
-                client.publish(f"flota/{LAPTOP_ORIGEN}/{vehiculo}/combustible", json.dumps(datos_fuel), qos=1)
+                client.publish(f"flota/{vehiculo}/combustible", json.dumps(datos_fuel), qos=1)
 
                 print(f"[{timestamp}] 3 mensajes publicados por {LAPTOP_ORIGEN} para {vehiculo}")
                 time.sleep(5)
