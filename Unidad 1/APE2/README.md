@@ -2,37 +2,51 @@
 
 [← Volver al portafolio](../../README.md)
 
-## En qué se basa la práctica
+## Descripción
 
-Un cliente y un servidor, desarrollados como proyectos independientes, se comunican únicamente a través de dos archivos de texto. El cliente escribe un mensaje, el servidor lo convierte a mayúsculas y el cliente lee el resultado.
+Un cliente y un servidor independientes se comunican mediante dos archivos de texto en la carpeta compartida `canal/`. El cliente escribe un mensaje, el servidor lo lee, lo convierte a mayúsculas y escribe la respuesta; el cliente muestra el resultado.
 
 - **Guía original:** [`ape_guia  2 distribuidos-signed-signed-firmado.pdf`](<ape_guia  2 distribuidos-signed-signed-firmado.pdf>)
 - **Informe:** [`U1_APE2_Informe.pdf`](U1_APE2_Informe.pdf)
+
+## Cómo funciona
+
+Cada línea de los archivos tiene el formato `identificador|texto`. El identificador asocia cada respuesta con su solicitud y permite que el servidor ignore mensajes ya procesados.
+
+```text
+cliente/cliente.py ──escribe──► canal/entrada_servidor.txt
+                                      │
+servidor/servidor.py ──lee────────────┘
+servidor/servidor.py ──escribe─► canal/salida_servidor.txt
+                                      │
+cliente/cliente.py ◄──lee─────────────┘
+```
 
 ## Estructura
 
 ```text
 APE2/
-├── servidor/servidor.py    → revisa la entrada y escribe la respuesta
-├── cliente/cliente.py      → envía mensajes y muestra la respuesta
-├── canal/                  → carpeta compartida, fuera de ambos proyectos
+├── README.md
+├── servidor/
+│   └── servidor.py
+├── cliente/
+│   └── cliente.py
+├── canal/
+│   ├── .gitignore
 │   ├── entrada_servidor.txt   (se crea al ejecutar)
 │   └── salida_servidor.txt    (se crea al ejecutar)
-└── evidencias/             → capturas de la ejecución
+└── evidencias/                (capturas de ejecución)
 ```
-
-Cada línea de los archivos tiene la forma `identificador|texto`. El identificador relaciona cada respuesta con su mensaje y evita que el servidor lo procese dos veces.
 
 ## Requisitos
 
-- Python 3.8 o superior. No se necesitan librerías externas.
-- Git, para descargar el repositorio.
+- Python 3.10 o superior. Los scripts usan solo la biblioteca estándar.
+- Git para clonar el repositorio.
+- Linux Mint o Windows con PowerShell.
 
 ## Instalación
 
-### Linux
-
-En Debian o Ubuntu:
+### Linux Mint
 
 ```bash
 sudo apt update
@@ -41,104 +55,97 @@ git clone https://github.com/Aree17/Sistemas-Distribuidos.git
 cd "Sistemas-Distribuidos/Unidad 1/APE2"
 ```
 
-En otras distribuciones, instala `git` y `python3` con su gestor de paquetes.
-
-### Windows
-
-En PowerShell:
+### Windows PowerShell
 
 ```powershell
-winget install --id Python.Python.3.13 -e
-winget install --id Git.Git -e
-```
-
-Cierra PowerShell, abre una ventana nueva y ejecuta:
-
-```powershell
+winget install --id Git.Git -e --source winget
+winget install --id Python.Python.3.13 -e --source winget
 git clone https://github.com/Aree17/Sistemas-Distribuidos.git
-cd "Sistemas-Distribuidos/Unidad 1/APE2"
+cd "Sistemas-Distribuidos\Unidad 1\APE2"
+python --version
 ```
+
+Cierra y abre PowerShell después de instalar Python si el comando `python` no estaba disponible antes.
 
 ## Ejecución
 
-Abre terminales separadas en la carpeta `Unidad 1/APE2` e inicia primero el servidor.
+Abre dos terminales en la carpeta `Unidad 1/APE2`.
 
-### Linux
+### Linux Mint
 
-**Terminal 1: servidor**
+Terminal 1 — inicia el servidor y déjalo en ejecución:
 
 ```bash
 python3 servidor/servidor.py
 ```
 
-**Terminal 2: cliente**
+Terminal 2 — inicia el cliente:
 
 ```bash
 python3 cliente/cliente.py
 ```
 
-**Terminal 3: ver cómo se llenan los archivos**
+Cuando el cliente pida el mensaje, escribe `hola mundo` y pulsa `Enter`. Para cerrar el cliente escribe `salir`.
 
-```bash
-tail -f canal/entrada_servidor.txt canal/salida_servidor.txt
-```
+### Windows PowerShell
 
-### Windows
-
-**Terminal 1: servidor**
+Terminal 1 — inicia el servidor:
 
 ```powershell
-python servidor/servidor.py
+python servidor\servidor.py
 ```
 
-**Terminal 2: cliente**
+Terminal 2 — inicia el cliente:
 
 ```powershell
-python cliente/cliente.py
+python cliente\cliente.py
 ```
 
-**Terminal 3: ver los mensajes que llegan al servidor**
+Escribe `hola mundo` y pulsa `Enter`; escribe `salir` para cerrar el cliente.
 
-```powershell
-Get-Content canal/entrada_servidor.txt -Wait -Encoding UTF8
-```
+## Verificación
 
-**Terminal 4: ver las respuestas**
-
-```powershell
-Get-Content canal/salida_servidor.txt -Wait -Encoding UTF8
-```
-
-### Uso
-
-Escribe varios mensajes en el cliente. Con `salir` termina el cliente y con `Ctrl+C` se detienen los demás programas.
-
-## Resultado esperado
+1. El cliente debe mostrar la respuesta en mayúsculas:
 
 ```text
-Mensaje: hola mundo
-Enviado con id c193e8a5. Esperando respuesta...
 Respuesta: HOLA MUNDO
 ```
 
-El identificador cambia en cada envío.
+2. Comprueba que los archivos del canal contienen el mensaje y la respuesta.
+
+Linux Mint:
+
+```bash
+cat canal/entrada_servidor.txt
+cat canal/salida_servidor.txt
+```
+
+Windows PowerShell:
+
+```powershell
+Get-Content canal\entrada_servidor.txt
+Get-Content canal\salida_servidor.txt
+```
+
+3. El servidor debe seguir activo hasta que lo detengas con `Ctrl+C` en la Terminal 1.
+
+## Detención y limpieza
+
+1. En la Terminal 1 pulsa `Ctrl+C` para detener el servidor.
+2. Elimina los archivos generados si quieres repetir la práctica desde cero.
+
+Linux Mint:
+
+```bash
+rm -f canal/entrada_servidor.txt canal/salida_servidor.txt
+```
+
+Windows PowerShell:
+
+```powershell
+Remove-Item canal\entrada_servidor.txt, canal\salida_servidor.txt -ErrorAction SilentlyContinue
+```
 
 ## Evidencias
 
-| Captura | Qué muestra |
-|---|---|
-| [Servidor](evidencias/01_servidor.png) | Tres mensajes procesados |
-| [Cliente](evidencias/02_cliente.png) | Los mensajes enviados y sus respuestas |
-| [Entrada](evidencias/03_entrada_llenandose.png) | `entrada_servidor.txt` llenándose |
-| [Salida](evidencias/04_salida_procesada.png) | `salida_servidor.txt` con los resultados |
-| [Sin servidor](evidencias/05_sin_servidor.png) | Aviso del cliente cuando nadie responde |
-
-## Problemas frecuentes
-
-| Síntoma | Solución |
-|---|---|
-| `Sin respuesta: comprueba que el servidor esté en ejecución.` | Inicia el servidor. El mensaje pendiente se procesará al arrancar. |
-| `tail` o `Get-Content` indica que el archivo no existe | Inicia primero el servidor, que crea ambos archivos. |
-| Linux: `Permission denied` al escribir en `canal/` | Da permiso a tu usuario: `chmod u+rwx canal`. |
-| Quieres empezar desde cero | Detén ambos programas y ejecuta `rm -f canal/*.txt` en Linux o `Remove-Item canal/*.txt` en Windows. |
-| Windows: no se reconoce `python` o se abre Microsoft Store | Instala Python y abre una ventana nueva. También puedes probar con `py`. |
+En `evidencias/` se guardan las capturas de la ejecución del cliente y del servidor. La carpeta `canal/` conserva su `.gitignore` para que los archivos temporales no se versionen.

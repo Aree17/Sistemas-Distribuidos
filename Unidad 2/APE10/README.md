@@ -2,11 +2,9 @@
 
 [← Volver al portafolio](../../README.md)
 
-## En qué se basa la práctica
+## Descripción
 
-La práctica simula en Java el algoritmo **Bully**, que elige un nuevo
-coordinador cuando el actual falla. También mide cuántos mensajes cuesta la
-elección y cuánto tarda.
+Simulación en Java del algoritmo **Bully**, que elige un nuevo coordinador cuando el actual falla. La práctica mide la cantidad de mensajes y el tiempo simulado hasta la convergencia.
 
 - **Informe:** [`U2_APE10_Ajila_Arelys.pdf`](U2_APE10_Ajila_Arelys.pdf)
 
@@ -16,63 +14,80 @@ elección y cuánto tarda.
 - `P5` es el coordinador inicial.
 - `P5` falla y `P2` detecta la falla.
 - `P2` inicia la elección.
-- El algoritmo elige como nuevo coordinador al proceso activo con el ID más
-  alto. En este escenario, `P4`.
+- El algoritmo elige como nuevo coordinador al proceso activo con el ID más alto: en este escenario, `P4`.
 - El nuevo coordinador difunde el mensaje `COORDINATOR`.
-- Se registran todos los mensajes `ELECTION`, `OK` y `COORDINATOR`, el número
-  total de mensajes y el tiempo de convergencia.
+- Se registran todos los mensajes `ELECTION`, `OK` y `COORDINATOR`, el número total de mensajes y el tiempo de convergencia.
+
+## Estructura
+
+```text
+APE10/
+├── README.md
+├── run.sh
+├── TipoMensaje.java
+├── Mensaje.java
+├── RegistroMensajes.java
+├── Proceso.java
+├── SimulacionBully.java
+├── ResultadoSimulacion.java
+├── PracticaBully.java
+└── U2_APE10_Ajila_Arelys.pdf
+```
+
+| Archivo | Función |
+|---|---|
+| `TipoMensaje.java` | Enum con los tipos `ELECTION`, `OK` y `COORDINATOR`. |
+| `Mensaje.java` | Transmisión entre dos procesos. |
+| `RegistroMensajes.java` | Registro cronológico y conteo de mensajes. |
+| `Proceso.java` | Proceso con ID, estado, coordinador conocido y envío/recepción de mensajes. |
+| `SimulacionBully.java` | Motor de simulación dirigido por eventos y algoritmo Bully. |
+| `ResultadoSimulacion.java` | Resumen de una ejecución. |
+| `PracticaBully.java` | Programa principal con el escenario de 5 procesos y pruebas con distintos tamaños. |
+| `run.sh` | Compilación y ejecución en Linux Mint. |
+| `U2_APE10_Ajila_Arelys.pdf` | Informe de la práctica. |
 
 ## Requisitos
 
-- JDK 17 o superior, que incluye `java` y `javac`. Un JRE no basta, porque no trae el compilador.
-- Git, para clonar el repositorio.
+- JDK 17 o superior, que incluye `java` y `javac`. Un JRE no incluye el compilador.
+- Git.
 - No usa dependencias externas, red ni puertos.
 
 ## Instalación
 
-### Linux
-
-En Debian o Ubuntu:
+### Linux Mint
 
 ```bash
 sudo apt update
 sudo apt install -y git openjdk-17-jdk
-javac -version
 git clone https://github.com/Aree17/Sistemas-Distribuidos.git
 cd "Sistemas-Distribuidos/Unidad 2/APE10"
-```
-
-Si tu distribución no ofrece `openjdk-17-jdk`, instala `openjdk-21-jdk`.
-
-### Windows
-
-En PowerShell:
-
-```powershell
-winget install --id EclipseAdoptium.Temurin.21.JDK -e
-winget install --id Git.Git -e
-```
-
-Cierra PowerShell, abre una ventana nueva y ejecuta:
-
-```powershell
+java -version
 javac -version
+```
+
+### Windows PowerShell
+
+```powershell
+winget install --id Git.Git -e --source winget
+winget install --id EclipseAdoptium.Temurin.21.JDK -e --source winget
 git clone https://github.com/Aree17/Sistemas-Distribuidos.git
 cd "Sistemas-Distribuidos\Unidad 2\APE10"
+java -version
+javac -version
 ```
+
+Cierra y abre PowerShell después de instalar el JDK si los comandos no aparecen de inmediato.
 
 ## Ejecución
 
-Desde la carpeta `Unidad 2/APE10`.
-
-### Linux
+### Linux Mint
 
 ```bash
 chmod +x run.sh
 ./run.sh
 ```
 
-El script borra la carpeta `out/`, compila en ella todos los archivos `.java` y ejecuta `PracticaBully`. Para hacerlo a mano:
+El script elimina la carpeta `out/`, compila todos los archivos `.java` y ejecuta `PracticaBully`. También puedes compilar y ejecutar manualmente:
 
 ```bash
 mkdir -p out
@@ -80,7 +95,7 @@ javac -encoding UTF-8 -d out *.java
 java -cp out PracticaBully
 ```
 
-### Windows
+### Windows PowerShell
 
 ```powershell
 New-Item -ItemType Directory -Force out
@@ -88,36 +103,11 @@ javac -encoding UTF-8 -d out *.java
 java -cp out PracticaBully
 ```
 
-El programa termina solo y muestra toda la salida en la terminal.
+El programa termina solo y muestra el resultado en la terminal.
 
-## Archivos
+## Verificación
 
-| Archivo | Descripción |
-|---|---|
-| `TipoMensaje.java` | Enum con los tipos `ELECTION`, `OK` y `COORDINATOR`. |
-| `Mensaje.java` | Representa una transmisión entre dos procesos. |
-| `RegistroMensajes.java` | Registro cronológico y conteo de mensajes. |
-| `Proceso.java` | Proceso con ID, estado, coordinador conocido y envío/recepción de mensajes. |
-| `SimulacionBully.java` | Motor de simulación dirigido por eventos y algoritmo Bully. |
-| `ResultadoSimulacion.java` | Resumen de una ejecución. |
-| `PracticaBully.java` | Programa principal, escenario de 5 procesos y pruebas con distintos tamaños. |
-| `U2_APE10_Ajila_Arelys.pdf` | Informe de la práctica. |
-| `run.sh` | Compilación y ejecución en Linux/macOS. |
-
-## Modelo de tiempo
-
-La simulación usa un reloj lógico y determinista:
-
-- Latencia de red por mensaje: **10 ms**.
-- Procesamiento local: **2 ms**.
-- Timeout de elección: **32 ms** (`3 × 10 + 2`).
-
-El **tiempo de convergencia** se mide desde el inicio de la elección hasta que
-el último proceso activo recibe `COORDINATOR`. En el escenario de 5 procesos es
-de **54 ms** simulados. El tiempo real de CPU que tarda la simulación también se
-muestra, pero es solo referencial.
-
-## Resultado esperado
+La salida del escenario de cinco procesos debe incluir:
 
 ```text
 Nuevo coordinador: P4
@@ -129,18 +119,7 @@ Tiempo hasta el anuncio COORDINATOR: 44 ms (simulado)
 Tiempo de convergencia: 54 ms (simulado)
 ```
 
-Para `N` procesos, con `P(N)` como coordinador que falla y `P2` como iniciador,
-el total de mensajes es:
-
-```text
-M(N) = (N - 2) × (N - 1)
-```
-
-Por tanto, el costo de comunicación crece de forma cuadrática, `O(N²)`, mientras
-que el tiempo simulado de convergencia se mantiene en 54 ms para `N >= 4`
-porque las elecciones de los procesos superiores se ejecutan en paralelo.
-
-## Resultados de las pruebas
+El programa imprime además los resultados para distintos tamaños de sistema. Para `N` procesos, con `P(N)` como coordinador que falla y `P2` como iniciador, el total de mensajes es `M(N) = (N − 2) × (N − 1)`, por lo que el costo crece de forma cuadrática `O(N²)`.
 
 | N | Activos | Coordinador | ELECTION | OK | COORDINATOR | Total | Convergencia |
 |---:|---:|---|---:|---:|---:|---:|---:|
@@ -151,15 +130,27 @@ porque las elecciones de los procesos superiores se ejecutan en paralelo.
 | 20 | 19 | P19 | 171 | 153 | 18 | 342 | 54 ms |
 | 50 | 49 | P49 | 1176 | 1128 | 48 | 2352 | 54 ms |
 
-Todos los conteos coinciden con `M(N) = (N-2)(N-1)` y el coordinador elegido
-es siempre el proceso activo con el ID más alto.
+## Modelo de tiempo
 
-## Problemas frecuentes
+La simulación usa un reloj lógico y determinista:
 
-| Síntoma | Solución |
-|---|---|
-| No se reconoce `javac` | Instala un JDK, no solo un JRE, y abre una terminal nueva. |
-| `UnsupportedClassVersionError` | `java` es más antiguo que `javac`. Compara `java -version` con `javac -version` y usa la misma versión. |
-| Linux: `Permission denied` al usar `./run.sh` | Ejecuta `chmod +x run.sh`. |
-| Linux: `/usr/bin/env: 'bash\r'` | El archivo tiene saltos de línea de Windows. Ejecuta `sed -i 's/\r$//' run.sh`. |
-| Windows: las tildes se ven mal | Ejecuta `chcp 65001` antes del programa. |
+- Latencia de red por mensaje: `10 ms`.
+- Procesamiento local: `2 ms`.
+- Timeout de elección: `32 ms` (`3 × 10 + 2`).
+- Tiempo de convergencia: desde el inicio de la elección hasta que el último proceso activo recibe `COORDINATOR`; en el escenario de 5 procesos es `54 ms` simulados.
+
+## Limpieza
+
+La carpeta `out/` contiene las clases compiladas y está ignorada por Git. Para eliminarla:
+
+Linux Mint:
+
+```bash
+rm -rf out
+```
+
+Windows PowerShell:
+
+```powershell
+Remove-Item -Recurse -Force out -ErrorAction SilentlyContinue
+```
